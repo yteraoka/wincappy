@@ -3,6 +3,7 @@ package summary
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -262,7 +263,7 @@ func InferSpeakers(ctx context.Context, s *session.Store, c Client, o SpeakerOpt
 			m.Speakers.Error = &msg
 			m.Speakers.UpdatedAt = session.Now()
 		})
-		if ce, ok := err.(*core.Error); ok {
+		if ce := (*core.Error)(nil); errors.As(err, &ce) {
 			return SpeakerOutcome{}, ce
 		}
 		return SpeakerOutcome{}, core.Service(l10n.T("Speaker naming failed: "+msg, "話者の名前の推定に失敗しました: "+msg), Hint(err, o.Model, c))

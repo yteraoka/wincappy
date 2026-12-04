@@ -110,7 +110,7 @@ func runRecord(ctx context.Context, args []string) error {
 	}
 	o := recorder.Options{Apps: apps, System: *system, NoMic: *noMic, Mic: *mic, Muted: *muted, Name: *name, Out: *out, Patterns: patterns, Profile: p}
 	for _, s := range pids {
-		n, err := strconv.Atoi(s)
+		n, err := strconv.ParseInt(s, 10, 32)
 		if err != nil || n <= 0 {
 			return core.Usage(l10n.T("Invalid --pid: "+s, "--pid が不正です: "+s))
 		}

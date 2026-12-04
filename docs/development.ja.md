@@ -28,3 +28,33 @@ make windows                       # dist/windows-amd64/{cappy,wincappy}.exe、d
 ```
 
 レコーダー（`internal/capture/recorder.go`）はプラットフォームに依存せず、偽のストリームでテストしています。COM のコードは `*_windows.go` にあります。
+
+## lint と脆弱性スキャン
+
+```sh
+golangci-lint run ./...                # 設定は .golangci.yml
+GOOS=windows golangci-lint run ./...
+govulncheck ./...
+GOOS=windows govulncheck ./...
+```
+
+## CI
+
+`.github/workflows/ci.yml` は `main` へのプッシュとプルリクエストで実行されます。
+
+- **test**: Ubuntu と Windows で `go vet`、`go test`、`go build`
+- **lint**: `GOOS=linux` と `GOOS=windows` で golangci-lint
+- **vulncheck**: `GOOS=linux` と `GOOS=windows` で govulncheck
+- **goreleaser-check**: `.goreleaser.yaml` でスナップショットビルドを行い、リリース設定が壊れていないことを確認
+
+## リリース
+
+リリースには [tagpr](https://github.com/Songmu/tagpr) と [GoReleaser](https://goreleaser.com/) を使います。
+
+1. `main` にプッシュするたびに、tagpr がリリース用のプルリクエストを作成・更新します。最新のタグからバージョンを上げ、`CHANGELOG.md` を更新します。パッチより大きく上げるときは、プルリクエストに `minor` または `major` ラベルを付けます。
+2. リリース用のプルリクエストをマージすると、tagpr がタグ `vX.Y.Z` をプッシュし、続けて `release.yml` を呼び出します。
+3. `release.yml` は GoReleaser を実行し、windows/amd64 と windows/arm64 の `cappy.exe` と `wincappy.exe` をビルドして、ドキュメントと一緒に zip にまとめ、`checksums.txt` を付けて GitHub リリースを公開します。
+
+`v*` タグを手動でプッシュしても `release.yml` が実行されます。リリースに失敗したときは、Actions タブから `release.yml` をタグを指定して実行してください。
+
+tagpr を使うには **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests** を有効にする必要があります。

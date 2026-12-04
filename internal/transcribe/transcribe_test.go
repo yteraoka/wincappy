@@ -54,7 +54,7 @@ func newSession(t *testing.T) *session.Store {
 		p := filepath.Join(dir, session.OriginalFileName(id))
 		w, _ := audio.Create(p, audio.Format{SampleRate: 48000, Channels: 2})
 		w.Write(make([]int16, 48000*2))
-		w.Close()
+		_ = w.Close()
 		meta.Tracks = append(meta.Tracks, session.Track{ID: id, File: session.OriginalFileName(id), SampleRate: 48000, Channels: 2})
 	}
 	meta.Recording.State = session.StateFinalized

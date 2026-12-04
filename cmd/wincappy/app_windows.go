@@ -63,7 +63,6 @@ type app struct {
 	rec        *recorder.Recording
 	recDesc    string
 	starting   bool
-	stopping   bool
 	jobs       int
 	jobText    string
 	ctx        context.Context
@@ -82,7 +81,7 @@ func main() {
 		message(l10n.T("wincappy is already running in the notification area.", "wincappy はすでに通知領域で動いています。"), false)
 		return
 	}
-	defer windows.CloseHandle(mutex)
+	defer func() { _ = windows.CloseHandle(mutex) }()
 	screenshot.Init()
 	capture.Init()
 	a := &app{settings: LoadSettings(settingsPath())}
@@ -123,13 +122,15 @@ func message(text string, isError bool) {
 	if isError {
 		flags = windows.MB_ICONERROR
 	}
-	windows.MessageBox(0, utf16(text), utf16(appName), flags|windows.MB_SETFOREGROUND)
+	_, _ = windows.MessageBox(0, utf16(text), utf16(appName), flags|windows.MB_SETFOREGROUND)
 }
 
 func confirm(text string) bool {
 	r, _ := windows.MessageBox(0, utf16(text), utf16(appName), windows.MB_YESNO|windows.MB_ICONQUESTION|windows.MB_SETFOREGROUND)
 	return r == 6 // IDYES
 }
+
+func settingsPath() string { return filepath.Join(filepath.Dir(config.DefaultPath()), "tray.json") }
 
 func (a *app) saveSettings() { _ = a.settings.Save(settingsPath()) }
 
@@ -161,7 +162,7 @@ func (a *app) onMessage(m uint32, wparam, lparam uintptr) bool {
 			}
 		case 3:
 			if r := a.recording(); r != nil {
-				go r.Screenshot()
+				go func() { _, _ = r.Screenshot() }()
 			}
 		case 4:
 			if r := a.recording(); r != nil {
@@ -299,7 +300,7 @@ func (a *app) command(id int) {
 		}
 	case id == idShot:
 		if r := a.recording(); r != nil {
-			go r.Screenshot()
+			go func() { _, _ = r.Screenshot() }()
 		}
 	case id == idMarker:
 		if r := a.recording(); r != nil {

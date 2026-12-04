@@ -64,7 +64,7 @@ func TestRecorderAlignsAndMixes(t *testing.T) {
 	rd, _ := audio.Open(filepath.Join(dir, "remote.wav"))
 	buf := make([]int16, 48000*2)
 	n, _ := rd.Read(buf)
-	rd.Close()
+	_ = rd.Close()
 	if n < 48000*2 {
 		t.Fatalf("read %d", n)
 	}

@@ -1,6 +1,7 @@
 package audio
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -136,15 +137,15 @@ func ConvertToSend(in, out string) (Result, error) {
 				fs = rs.push(mono, false)
 			}
 			if err := emit(fs); err != nil {
-				w.Close()
+				_ = w.Close()
 				return Result{}, err
 			}
 		}
-		if rerr == io.EOF {
+		if errors.Is(rerr, io.EOF) {
 			break
 		}
 		if rerr != nil {
-			w.Close()
+			_ = w.Close()
 			return Result{}, rerr
 		}
 	}
@@ -156,7 +157,7 @@ func ConvertToSend(in, out string) (Result, error) {
 			rest = rest[:max(0, want-have)]
 		}
 		if err := emit(rest); err != nil {
-			w.Close()
+			_ = w.Close()
 			return Result{}, err
 		}
 	}
@@ -206,7 +207,7 @@ func Split(path string, maxSeconds int, dir string) ([]Chunk, error) {
 			got, rerr := r.Read(buf[:n*int64(info.Channels)])
 			if got > 0 {
 				if err := w.Write(buf[:got]); err != nil {
-					w.Close()
+					_ = w.Close()
 					return nil, err
 				}
 				left -= int64(got / info.Channels)
@@ -240,7 +241,7 @@ func Mix(inputs []MixInput, out string) (Result, error) {
 	var total int64
 	defer func() {
 		for _, s := range srcs {
-			s.r.Close()
+			_ = s.r.Close()
 		}
 	}()
 	for _, in := range inputs {
@@ -249,7 +250,7 @@ func Mix(inputs []MixInput, out string) (Result, error) {
 			return Result{}, err
 		}
 		if r.Info.Channels != 1 || r.Info.SampleRate != SendRate {
-			r.Close()
+			_ = r.Close()
 			return Result{}, fmt.Errorf("%s: mixing needs 16 kHz mono", in.Path)
 		}
 		off := in.OffsetMs * SendRate / 1000
@@ -284,7 +285,7 @@ func Mix(inputs []MixInput, out string) (Result, error) {
 			outBuf[i] = clip16(float64(acc[i]))
 		}
 		if err := w.Write(outBuf[:n]); err != nil {
-			w.Close()
+			_ = w.Close()
 			return Result{}, err
 		}
 	}

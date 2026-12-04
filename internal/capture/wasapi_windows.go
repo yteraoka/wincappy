@@ -34,15 +34,15 @@ func newClient(ac comObj, flags uint32) (*client, error) {
 	}
 	c.event = ev
 	if err := hr(ac.call(13, uintptr(ev))); err != nil {
-		c.Close()
+		_ = c.Close()
 		return nil, fmt.Errorf("IAudioClient::SetEventHandle: %w", err)
 	}
 	if err := hr(ac.call(14, uintptr(unsafe.Pointer(&iidIAudioCaptureClient)), uintptr(unsafe.Pointer(&c.capture)))); err != nil {
-		c.Close()
+		_ = c.Close()
 		return nil, fmt.Errorf("IAudioClient::GetService: %w", err)
 	}
 	if err := hr(ac.call(10)); err != nil {
-		c.Close()
+		_ = c.Close()
 		return nil, fmt.Errorf("IAudioClient::Start: %w", err)
 	}
 	return c, nil
@@ -90,7 +90,7 @@ func (c *client) Close() error {
 	c.audio.Release()
 	c.capture, c.audio = nil, nil
 	if c.event != 0 {
-		windows.CloseHandle(c.event)
+		_ = windows.CloseHandle(c.event)
 		c.event = 0
 	}
 	return nil
@@ -116,7 +116,7 @@ var handlerVtbl = [4]uintptr{
 	syscall.NewCallback(func(this *completionHandler) uintptr { return 1 }),
 	syscall.NewCallback(func(this *completionHandler) uintptr { return 1 }),
 	syscall.NewCallback(func(this *completionHandler, op uintptr) uintptr {
-		windows.SetEvent(this.event)
+		_ = windows.SetEvent(this.event)
 		return sOK
 	}),
 }
@@ -146,7 +146,7 @@ func OpenLoopback(pid int32, exclude bool) (Stream, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer windows.CloseHandle(ev)
+	defer func() { _ = windows.CloseHandle(ev) }()
 	h := &completionHandler{vtbl: &handlerVtbl, event: ev}
 	params := &activationParams{ActivationType: 1, TargetPID: uint32(pid)}
 	if exclude {
@@ -270,13 +270,13 @@ func (m *micStream) Read() ([]Packet, error) {
 	m.checkAt = time.Now().Add(2 * time.Second)
 	d, derr := resolveDevice("")
 	if derr != nil || d.ID == m.defaultID {
-		return pkts, nil
+		return pkts, nil //nolint:nilerr // keep the current device when the default cannot be read
 	}
 	c, cerr := openDevice(d.ID)
 	if cerr != nil {
-		return pkts, nil
+		return pkts, nil //nolint:nilerr // keep the current device when the new default cannot be opened
 	}
-	m.client.Close()
+	_ = m.client.Close() //nolint:staticcheck // name the field to show which client is closed
 	m.client = c
 	m.defaultID = d.ID
 	return pkts, nil
@@ -290,7 +290,7 @@ func Processes() ([]Process, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer windows.CloseHandle(snap)
+	defer func() { _ = windows.CloseHandle(snap) }()
 	var e windows.ProcessEntry32
 	e.Size = uint32(unsafe.Sizeof(e))
 	var out []Process

@@ -3,6 +3,7 @@ package transcribe
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"sort"
@@ -462,7 +463,7 @@ func (t *Transcriber) markFailed(id tr.TrackID, err error) {
 }
 
 func wrap(err error) error {
-	if _, ok := err.(*core.Error); ok {
+	if ce := (*core.Error)(nil); errors.As(err, &ce) {
 		return err
 	}
 	e := core.Service(l10n.T("Transcription service error: "+err.Error(), "文字起こしサービスのエラー: "+err.Error()))

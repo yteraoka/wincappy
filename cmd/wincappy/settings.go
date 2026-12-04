@@ -28,8 +28,6 @@ func DefaultSettings() Settings {
 	return Settings{Profile: "default", Mic: true, Transcribe: true, Summarize: true}
 }
 
-func settingsPath() string { return filepath.Join(filepath.Dir(config.DefaultPath()), "tray.json") }
-
 // LoadSettings reads tray.json (defaults when missing or broken).
 func LoadSettings(path string) Settings {
 	s := DefaultSettings()

@@ -26,7 +26,7 @@ func TestConvertSplitMix(t *testing.T) {
 		t.Fatal(err)
 	}
 	w.Write(sine(48000, 2, 48000*3, 440))
-	w.Close()
+	_ = w.Close()
 	info, err := ReadInfo(in)
 	if err != nil || info.Frames != 48000*3 || info.DurationMs() != 3000 {
 		t.Fatal(info, err)
@@ -58,10 +58,10 @@ func TestRepair(t *testing.T) {
 	w, _ := Create(p, Format{SampleRate: 16000, Channels: 1})
 	w.Write(make([]int16, 16000))
 	w.w.Flush() // ヘッダーを更新せずに終わった状態
-	w.f.Close()
+	_ = w.f.Close()
 	f, _ := os.OpenFile(p, os.O_APPEND|os.O_WRONLY, 0)
 	f.Write([]byte{1}) // 半端なバイト
-	f.Close()
+	_ = f.Close()
 	changed, err := Repair(p)
 	if err != nil || !changed {
 		t.Fatal(changed, err)

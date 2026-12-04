@@ -3,6 +3,7 @@ package summary
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -116,7 +117,7 @@ func (s *Summarizer) Run(ctx context.Context) (Outcome, error) {
 			m.Summary.UpdatedAt = session.Now()
 		})
 		core.Log.Error("Summary failed: " + msg)
-		if ce, ok := err.(*core.Error); ok {
+		if ce := (*core.Error)(nil); errors.As(err, &ce) {
 			return Outcome{}, ce
 		}
 		return Outcome{}, core.Service(l10n.T("Summary failed: "+msg, "要約に失敗しました: "+msg), Hint(err, s.Opts.Model, s.Client))

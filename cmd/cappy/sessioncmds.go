@@ -231,7 +231,7 @@ func runRecover(_ context.Context, args []string) error {
 		core.Console.Println(l10n.T("Repaired: ", "修復しました: ") + f)
 	}
 	for id, d := range rep.Durations {
-		core.Console.Println(fmt.Sprintf("  %s: %s", tr.TrackID(id).DisplayName(), core.HMS(d)))
+		core.Console.Println(fmt.Sprintf("  %s: %s", id.DisplayName(), core.HMS(d)))
 	}
 	core.Console.Println(l10n.T("Created the files to send. Transcribe: cappy transcribe "+dir, "送信用ファイルを作成しました。文字起こし: cappy transcribe "+dir))
 	return nil

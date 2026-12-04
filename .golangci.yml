@@ -1,0 +1,43 @@
+version: "2"
+
+linters:
+  default: standard   # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose
+    - gosec
+    - misspell
+    - nilerr
+    - unconvert
+    - errorlint
+  settings:
+    errcheck:
+      exclude-functions:
+        # Win32 calls through LazyProc: the result is checked through the first return value
+        - (*golang.org/x/sys/windows.LazyProc).Call
+        - (io.Closer).Close
+        - (*os.File).Close
+    gosec:
+      excludes:
+        - G104 # unchecked errors are covered by errcheck, which knows the Win32 Call exclusions
+        - G103 # unsafe is needed for the COM / Win32 calls
+        - G204 # commands run are fixed (az, notepad, cmd)
+        - G304 # reading files from paths given by the user is the purpose
+        - G115 # integer conversions of audio samples and Win32 values are range checked by design
+        - G101 # "wincappy-azure-speech" is a Credential Manager target name, not a credential
+        - G404 # math/rand is only used for retry jitter
+        - G704 # requests go to the endpoints of the configured cloud services
+  exclusions:
+    presets:
+      - comments
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters: [gosec, errcheck]
+
+formatters:
+  enable:
+    - gofmt
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

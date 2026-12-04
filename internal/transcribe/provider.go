@@ -74,7 +74,7 @@ func runChunks(ctx context.Context, t Track, service string, chunkSeconds int, k
 	key = fmt.Sprintf("%s|%d", key, len(chunks))
 	keyFile := filepath.Join(cacheDir, "key")
 	if old, err := os.ReadFile(keyFile); err != nil || string(old) != key {
-		os.RemoveAll(cacheDir)
+		_ = os.RemoveAll(cacheDir)
 	}
 	if err := core.CreatePrivateDir(cacheDir); err != nil {
 		return nil, err
@@ -141,7 +141,7 @@ func runChunks(ctx context.Context, t Track, service string, chunkSeconds int, k
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	os.RemoveAll(cacheDir)
+	_ = os.RemoveAll(cacheDir)
 	return results, nil
 }
 

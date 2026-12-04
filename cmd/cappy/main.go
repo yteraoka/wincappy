@@ -149,22 +149,6 @@ func (o *optBool) String() string     { return fmt.Sprint(o.val) }
 func (o *optBool) IsBoolFlag() bool   { return true }
 func (o *optBool) Set(v string) error { o.set = true; o.val = v == "true" || v == "1"; return nil }
 
-// optString is a string flag that remembers whether it was given.
-type optString struct {
-	set bool
-	val string
-}
-
-func (o *optString) String() string     { return o.val }
-func (o *optString) Set(v string) error { o.set = true; o.val = v; return nil }
-
-func (o *optString) ptr() *string {
-	if !o.set {
-		return nil
-	}
-	return &o.val
-}
-
 // newFlags creates a flag set with the usage of a command.
 func newFlags(name, synopsis string) *flag.FlagSet {
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)

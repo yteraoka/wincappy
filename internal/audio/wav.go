@@ -65,7 +65,7 @@ func Create(path string, f Format) (*Writer, error) {
 		return nil, err
 	}
 	if _, err := file.Write(header(f, 0)); err != nil {
-		file.Close()
+		_ = file.Close()
 		return nil, err
 	}
 	return &Writer{f: file, w: bufio.NewWriterSize(file, 1<<16), format: f}, nil
@@ -279,7 +279,7 @@ func Open(path string) (*Reader, error) {
 		return nil, err
 	}
 	if _, err := f.Seek(info.DataOffset, io.SeekStart); err != nil {
-		f.Close()
+		_ = f.Close()
 		return nil, err
 	}
 	return &Reader{f: f, r: bufio.NewReaderSize(f, 1<<16), Info: info, left: info.Frames}, nil
@@ -318,7 +318,7 @@ func WriteMono(path string, rate int, samples []int16) error {
 		return err
 	}
 	if err := w.Write(samples); err != nil {
-		w.Close()
+		_ = w.Close()
 		return err
 	}
 	return w.Close()

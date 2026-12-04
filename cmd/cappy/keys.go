@@ -71,7 +71,7 @@ func startKeys(r *recorder.Recording, input *atomic.Value) *keyReader {
 				case text == "" && (c == ' ' || c == '　'):
 					go r.ToggleMute()
 				case text == "" && (c == 's' || c == 'ｓ' || c == 'S'):
-					go r.Screenshot()
+					go func() { _, _ = r.Screenshot() }()
 				case c == 0x1b: // escape sequences (arrow keys ...) are ignored
 					pending = nil
 				case c >= ' ':

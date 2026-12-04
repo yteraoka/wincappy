@@ -107,7 +107,7 @@ func describe(hwnd uintptr) (Window, bool) {
 	buf := make([]uint16, n+1)
 	procGetWindowTextW.Call(hwnd, uintptr(unsafe.Pointer(&buf[0])), n+1)
 	var pid uint32
-	windows.GetWindowThreadProcessId(windows.HWND(hwnd), &pid)
+	_, _ = windows.GetWindowThreadProcessId(windows.HWND(hwnd), &pid)
 	return Window{Handle: hwnd, PID: int32(pid), Title: windows.UTF16ToString(buf)}, true
 }
 

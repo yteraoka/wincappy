@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -111,7 +112,7 @@ func (c *ClaudeStream) Feed(line string) error {
 	}
 	var obj map[string]any
 	if json.Unmarshal([]byte(p), &obj) != nil {
-		return nil
+		return nil //nolint:nilerr // lines that are not JSON are skipped
 	}
 	typ, _ := obj["type"].(string)
 	if typ == "" {
@@ -208,7 +209,7 @@ func (g *GeminiStream) Feed(line string) error {
 	}
 	var obj map[string]any
 	if json.Unmarshal([]byte(p), &obj) != nil {
-		return nil
+		return nil //nolint:nilerr // lines that are not JSON are skipped
 	}
 	if e, ok := obj["error"].(map[string]any); ok {
 		code := 500
@@ -309,7 +310,7 @@ func (c *ChatStream) Feed(line string) error {
 	}
 	var obj map[string]any
 	if json.Unmarshal([]byte(p), &obj) != nil {
-		return nil
+		return nil //nolint:nilerr // lines that are not JSON are skipped
 	}
 	if e, ok := obj["error"].(map[string]any); ok {
 		typ, _ := e["type"].(string)
@@ -431,7 +432,7 @@ func UsesThinkingLevel(model string) bool {
 		return true
 	}
 	major := 0
-	fmt.Sscanf(rest[:i], "%d", &major)
+	_, _ = fmt.Sscanf(rest[:i], "%d", &major)
 	return major >= 3
 }
 
@@ -632,7 +633,7 @@ func (l *Local) Generate(ctx context.Context, r Request, model string) (Response
 		p := NewChatStream(model)
 		status, head, err := cloud.StreamLines(l.client, req, p.Feed)
 		if err != nil {
-			if _, ok := err.(*cloud.APIError); ok {
+			if ae := (*cloud.APIError)(nil); errors.As(err, &ae) {
 				return Response{}, err
 			}
 			return Response{}, l.connErr(err)

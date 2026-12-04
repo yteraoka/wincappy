@@ -28,3 +28,33 @@ make windows                       # dist/windows-amd64/{cappy,wincappy}.exe, di
 ```
 
 The recorder (`internal/capture/recorder.go`) is platform independent and tested with fake streams; the COM code is in `*_windows.go` files.
+
+## Lint and vulnerability scan
+
+```sh
+golangci-lint run ./...                # settings in .golangci.yml
+GOOS=windows golangci-lint run ./...
+govulncheck ./...
+GOOS=windows govulncheck ./...
+```
+
+## CI
+
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests:
+
+- **test**: `go vet`, `go test` and `go build` on Ubuntu and Windows
+- **lint**: golangci-lint with `GOOS=linux` and `GOOS=windows`
+- **vulncheck**: govulncheck with `GOOS=linux` and `GOOS=windows`
+- **goreleaser-check**: a snapshot build with `.goreleaser.yaml`, so the release config stays valid
+
+## Releases
+
+Releases are made with [tagpr](https://github.com/Songmu/tagpr) and [GoReleaser](https://goreleaser.com/).
+
+1. Each push to `main` makes tagpr open or update a release pull request. It bumps the version from the latest tag and updates `CHANGELOG.md`. Label the pull request `minor` or `major` for a bigger bump than a patch.
+2. Merging the release pull request makes tagpr push the tag `vX.Y.Z`. The tagpr workflow then calls `release.yml`.
+3. `release.yml` runs GoReleaser. It builds `cappy.exe` and `wincappy.exe` for windows/amd64 and windows/arm64, packs them into zip files with the docs, and publishes a GitHub release with `checksums.txt`.
+
+Pushing a `v*` tag by hand also starts `release.yml`. If a release fails, run `release.yml` from the Actions tab with the tag.
+
+tagpr needs **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests** to be turned on.

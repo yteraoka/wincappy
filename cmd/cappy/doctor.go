@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"github.com/yteraoka/wincappy/internal/pipeline"
 	"os"
@@ -33,7 +34,7 @@ func (d *doctor) warn(msg, hint string) {
 func (d *doctor) fail(msg string, err error) {
 	d.failed++
 	hint := ""
-	if ce, ok := err.(*core.Error); ok {
+	if ce := (*core.Error)(nil); errors.As(err, &ce) {
 		if ce.Message != "" {
 			msg += ": " + ce.Message
 		}
@@ -115,7 +116,7 @@ func runDoctor(ctx context.Context, args []string) error {
 		} else {
 			d.ok(l10n.T("Default input device: ", "既定の入力デバイス: ") + def)
 		}
-	} else if err != capture.ErrUnsupported {
+	} else if !errors.Is(err, capture.ErrUnsupported) {
 		d.fail(l10n.T("Input devices", "入力デバイス"), err)
 	}
 

@@ -165,7 +165,6 @@ type Recording struct {
 	remoteHeard  bool
 	silenceWarn  bool
 	diskWarned   bool
-	stopReason   string
 	finished     chan struct{}
 	finishResult Result
 	finishErr    error
@@ -211,10 +210,10 @@ func Start(o Options, t Target, notify func(Event)) (*Recording, error) {
 	core.Log.Info(fmt.Sprintf("wincappy %s record started session=%s targets=%s", core.Version, meta.ID, t.Desc))
 	if err := r.open(dir); err != nil {
 		for _, w := range r.writers {
-			w.Close()
+			_ = w.Close()
 		}
 		core.Log.Close()
-		os.RemoveAll(dir)
+		_ = os.RemoveAll(dir)
 		return nil, err
 	}
 	r.muted.Store(o.Muted && r.hasMic)
@@ -269,7 +268,7 @@ func (r *Recording) open(dir string) error {
 		st, err := capture.OpenLoopback(pid, false)
 		if err != nil {
 			for _, s := range rt.Sources {
-				s.Stream.Close()
+				_ = s.Stream.Close()
 			}
 			return loopbackError(err)
 		}
@@ -277,7 +276,7 @@ func (r *Recording) open(dir string) error {
 	}
 	closeRemote := func() {
 		for _, s := range rt.Sources {
-			s.Stream.Close()
+			_ = s.Stream.Close()
 		}
 	}
 	tracks := []*capture.TrackRecorder{rt}
@@ -292,7 +291,7 @@ func (r *Recording) open(dir string) error {
 		}
 		w, err := audio.Create(filepath.Join(dir, session.OriginalFileName(tr.Mic)), capture.Format)
 		if err != nil {
-			m.Stream.Close()
+			_ = m.Stream.Close()
 			closeRemote()
 			return core.IO(err.Error())
 		}

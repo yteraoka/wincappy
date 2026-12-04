@@ -4,6 +4,7 @@ package pipeline
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"unicode/utf8"
@@ -239,7 +240,7 @@ func Summarize(ctx context.Context, store *session.Store, p config.Profile, req 
 				return ctx.Err()
 			}
 			msg := err.Error()
-			if ce, ok := err.(*core.Error); ok {
+			if ce := (*core.Error)(nil); errors.As(err, &ce) {
 				msg = ce.Message
 			}
 			core.Console.Println(l10n.T("Could not name the speakers (continuing with the summary): "+msg, "話者の名前を推定できませんでした（要約は続けます）: "+msg))

@@ -5,6 +5,7 @@ package azure
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/url"
 	"os"
 	"os/exec"
@@ -106,7 +107,7 @@ func (c *Credential) Headers(ctx context.Context) (map[string]string, error) {
 	out, err := exec.CommandContext(ctx, "az", "account", "get-access-token", "--resource", "https://cognitiveservices.azure.com", "--output", "json").Output()
 	if err != nil {
 		detail := err.Error()
-		if ee, ok := err.(*exec.ExitError); ok && len(ee.Stderr) > 0 {
+		if ee := (*exec.ExitError)(nil); errors.As(err, &ee) && len(ee.Stderr) > 0 {
 			detail = strings.TrimSpace(string(ee.Stderr))
 		}
 		return nil, notAvailable(detail, c.endpoint)

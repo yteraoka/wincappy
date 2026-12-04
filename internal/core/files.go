@@ -59,17 +59,17 @@ func WriteFileAtomic(path string, data []byte) error {
 	}
 	tmp := f.Name()
 	if _, err := f.Write(data); err != nil {
-		f.Close()
-		os.Remove(tmp)
+		_ = f.Close()
+		_ = os.Remove(tmp)
 		return err
 	}
 	if err := f.Sync(); err != nil {
-		f.Close()
-		os.Remove(tmp)
+		_ = f.Close()
+		_ = os.Remove(tmp)
 		return err
 	}
 	if err := f.Close(); err != nil {
-		os.Remove(tmp)
+		_ = os.Remove(tmp)
 		return err
 	}
 	_ = os.Chmod(tmp, 0o600)
@@ -81,7 +81,7 @@ func WriteFileAtomic(path string, data []byte) error {
 		}
 		time.Sleep(time.Duration(50*(i+1)) * time.Millisecond)
 	}
-	os.Remove(tmp)
+	_ = os.Remove(tmp)
 	return rerr
 }
 
