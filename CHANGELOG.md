@@ -1,0 +1,8 @@
+# Changelog
+
+## [v0.0.1](https://github.com/yteraoka/wincappy/compare/v0.0.0...v0.0.1) - 2026-12-04
+
+- Windows port of cappy: CLI, tray app, CI and releases by @yteraoka in https://github.com/yteraoka/wincappy/pull/1
+- Run tagpr with a GitHub App token by @yteraoka in https://github.com/yteraoka/wincappy/pull/3
+
+## [v0.0.0](https://github.com/yteraoka/wincappy/commits/v0.0.0) - 2026-12-04
