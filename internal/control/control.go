@@ -1,4 +1,4 @@
-// Package control lets `wincappy mic` and `wincappy shot` talk to a running recording.
+// Package control lets `cappy mic` and `cappy shot` talk to a running recording.
 //
 // A recording writes <runtime>/<pid>.json and refreshes it every second. Another process sends a
 // command by writing <pid>-<nonce>.cmd; the recording runs it and answers in <pid>-<nonce>.res.
@@ -185,8 +185,8 @@ func Find(pid int) (Info, error) {
 	}
 	switch len(all) {
 	case 0:
-		return Info{}, core.TargetMissing(l10n.T("No recording is running", "録音中の wincappy がありません"),
-			l10n.T("Start one with `wincappy record`", "`wincappy record` で録音を始めてください"))
+		return Info{}, core.TargetMissing(l10n.T("No recording is running", "実行中の録音がありません"),
+			l10n.T("Start one with `cappy record`", "`cappy record` で録音を始めてください"))
 	case 1:
 		return all[0], nil
 	}

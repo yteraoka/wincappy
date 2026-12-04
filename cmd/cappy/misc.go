@@ -31,27 +31,7 @@ func runApps(_ context.Context, args []string) error {
 		return core.Service(l10n.T("Cannot list the audio sessions: "+err.Error(), "オーディオセッションを一覧できません: "+err.Error()))
 	}
 	procs, _ := capture.Processes()
-	parent := map[int32]int32{}
-	exe := map[int32]string{}
-	for _, p := range procs {
-		parent[p.PID], exe[p.PID] = p.Parent, p.Exe
-	}
-	// the app to give --app: the top-most ancestor with the same executable name, or the session's own
-	appOf := func(pid int32) string {
-		name := exe[pid]
-		for cur, n := pid, 0; n < 64; n++ {
-			pp, ok := parent[cur]
-			if !ok || pp == cur || exe[pp] == "" {
-				break
-			}
-			if strings.EqualFold(exe[pp], "explorer.exe") || strings.EqualFold(exe[pp], "svchost.exe") || strings.EqualFold(exe[pp], "services.exe") {
-				break
-			}
-			cur = pp
-			name = exe[cur]
-		}
-		return name
-	}
+	appOf := func(pid int32) string { return capture.AppOf(procs, pid) }
 	sort.Slice(sessions, func(i, j int) bool { return sessions[i].PID < sessions[j].PID })
 	fmt.Printf("%-8s %-28s %-10s %s\n", "PID", l10n.T("PROCESS", "プロセス"), l10n.T("STATE", "状態"), l10n.T("RECORD WITH", "録音するには"))
 	for _, s := range sessions {
@@ -216,7 +196,7 @@ func runInit(_ context.Context, args []string) error {
 	path = core.ExpandHome(path)
 	if core.Exists(path) && !*force {
 		return core.Usage(l10n.T("The config file already exists: "+path, "設定ファイルはすでにあります: "+path),
-			l10n.T("Edit it, or run `wincappy init --force` to create it again", "編集するか、`wincappy init --force` で作り直してください"))
+			l10n.T("Edit it, or run `cappy init --force` to create it again", "編集するか、`cappy init --force` で作り直してください"))
 	}
 	in := bufio.NewReader(os.Stdin)
 	fmt.Println(l10n.T("Creating "+path+" (press Enter to accept the value in brackets)", path+" を作成します（[] の値でよければ Enter）"))
@@ -278,6 +258,6 @@ func runInit(_ context.Context, args []string) error {
 		return core.IO(err.Error())
 	}
 	fmt.Println(l10n.T("Created: ", "作成しました: ") + path)
-	fmt.Println(l10n.T("Next: run `wincappy doctor` to check the settings and authentication.", "次に `wincappy doctor` で設定と認証を確認してください。"))
+	fmt.Println(l10n.T("Next: run `cappy doctor` to check the settings and authentication.", "次に `cappy doctor` で設定と認証を確認してください。"))
 	return nil
 }

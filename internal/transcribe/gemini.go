@@ -74,7 +74,7 @@ func (g *Gemini) Submit(ctx context.Context, t Track, o Options) (session.JobHan
 		if err := g.Auth.Upload(ctx, c.Path, obj, "audio/wav"); err != nil {
 			e := core.Service(l10n.T("Upload to Cloud Storage failed: "+err.Error(), "Cloud Storage へのアップロードに失敗しました: "+err.Error()))
 			if ae, ok := cloud.AsAPIError(err); ok && ae.Status == 403 {
-				e.Hint = l10n.T("Check the write permission on bucket "+g.Bucket+" (`wincappy doctor`)", "バケット "+g.Bucket+" への書き込み権限を確認してください（`wincappy doctor`）")
+				e.Hint = l10n.T("Check the write permission on bucket "+g.Bucket+" (`cappy doctor`)", "バケット "+g.Bucket+" への書き込み権限を確認してください（`cappy doctor`）")
 			}
 			return chunkResult{}, e
 		}

@@ -1,6 +1,6 @@
 //go:build !windows
 
-package main
+package recorder
 
 import "golang.org/x/sys/unix"
 
@@ -12,4 +12,5 @@ func freeBytes(dir string) (uint64, bool) {
 	return st.Bavail * uint64(st.Bsize), true
 }
 
-func windowsBuild() (uint32, uint32, bool) { return 0, 0, false }
+// FreeBytes is the free space of the disk of dir.
+func FreeBytes(dir string) (uint64, bool) { return freeBytes(dir) }

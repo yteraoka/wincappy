@@ -59,12 +59,12 @@ func loadTranscript(s *session.Store) (tr.Document, []byte, string, error) {
 	data, err := os.ReadFile(p)
 	if err != nil {
 		return tr.Document{}, nil, "", core.Usage(l10n.T("No transcription result (transcript.json): "+s.Dir, "文字起こしの結果（transcript.json）がありません: "+s.Dir),
-			l10n.T("Run `wincappy transcribe "+s.Dir+"` first", "先に `wincappy transcribe "+s.Dir+"` を実行してください"))
+			l10n.T("Run `cappy transcribe "+s.Dir+"` first", "先に `cappy transcribe "+s.Dir+"` を実行してください"))
 	}
 	var doc tr.Document
 	if err := json.Unmarshal(data, &doc); err != nil {
 		return doc, nil, "", core.Usage(l10n.T("Cannot read "+p+": "+err.Error(), p+" を読めません: "+err.Error()),
-			l10n.T("Recreate it with `wincappy transcribe --force "+s.Dir+"`", "`wincappy transcribe --force "+s.Dir+"` で作り直せます"))
+			l10n.T("Recreate it with `cappy transcribe --force "+s.Dir+"`", "`cappy transcribe --force "+s.Dir+"` で作り直せます"))
 	}
 	return doc, data, base, nil
 }
@@ -105,8 +105,8 @@ func (s *Summarizer) Run(ctx context.Context) (Outcome, error) {
 	L := l10n.ForDocument(doc.Language)
 	var notes []string
 	if base == LiveBase {
-		notes = append(notes, L.T("Created from the live transcription (live-transcript.json). For better accuracy, run `wincappy transcribe` and then `wincappy summarize --force`",
-			"リアルタイム文字起こし（live-transcript.json）から作成しました。精度を上げるには `wincappy transcribe` の後に `wincappy summarize --force`"))
+		notes = append(notes, L.T("Created from the live transcription (live-transcript.json). For better accuracy, run `cappy transcribe` and then `cappy summarize --force`",
+			"リアルタイム文字起こし（live-transcript.json）から作成しました。精度を上げるには `cappy transcribe` の後に `cappy summarize --force`"))
 	}
 	fail := func(err error) (Outcome, error) {
 		msg := err.Error()
@@ -236,7 +236,7 @@ func Hint(err error, model string, c Client) string {
 	if c.ProviderName() == "bedrock" {
 		switch {
 		case e.Status == 401:
-			return l10n.T("Check your AWS credentials (for SSO, `aws sso login`). `wincappy doctor` can check them", "AWS の認証情報を確認してください（SSO なら `aws sso login`）。`wincappy doctor` で確認できます")
+			return l10n.T("Check your AWS credentials (for SSO, `aws sso login`). `cappy doctor` can check them", "AWS の認証情報を確認してください（SSO なら `aws sso login`）。`cappy doctor` で確認できます")
 		case e.Status == 403:
 			return l10n.T("Enable "+model+" in \"Model access\" of the Amazon Bedrock console, and check that IAM allows bedrock:InvokeModel and bedrock:InvokeModelWithResponseStream",
 				"Amazon Bedrock コンソールの「モデルアクセス」で "+model+" を有効にし、IAM で bedrock:InvokeModel と bedrock:InvokeModelWithResponseStream が許可されているか確認してください")
@@ -244,7 +244,7 @@ func Hint(err error, model string, c Client) string {
 			id := config.BedrockModelID(model, c.Region())
 			return l10n.T(id+" cannot be used. Check summary.model, summary.region (the inference profile scope) and the AWS region", id+" は使えません。summary.model と summary.region（推論プロファイルの範囲）、AWS のリージョンを確認してください")
 		case e.Status == 429:
-			return l10n.T("The Bedrock quota is exceeded. Run `wincappy summarize` again later", "Bedrock のクォータを超えています。時間をおいて `wincappy summarize` を再実行してください")
+			return l10n.T("The Bedrock quota is exceeded. Run `cappy summarize` again later", "Bedrock のクォータを超えています。時間をおいて `cappy summarize` を再実行してください")
 		}
 		return ""
 	}
@@ -260,7 +260,7 @@ func Hint(err error, model string, c Client) string {
 		return l10n.T(model+" is not available in "+c.Region()+". Check that Claude is enabled in Model Garden, and check summary.model / summary.region",
 			model+" が "+c.Region()+" で使えません。Model Garden で Claude を有効にしているか、summary.model / summary.region を確認してください")
 	case 429:
-		return l10n.T("The quota on Vertex AI is exceeded. Run `wincappy summarize` again later", "Vertex AI のクォータを超えています。時間をおいて `wincappy summarize` を再実行してください")
+		return l10n.T("The quota on Vertex AI is exceeded. Run `cappy summarize` again later", "Vertex AI のクォータを超えています。時間をおいて `cappy summarize` を再実行してください")
 	}
 	return ""
 }

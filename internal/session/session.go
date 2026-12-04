@@ -253,12 +253,12 @@ func Open(dir string) (*Store, error) {
 	data, err := os.ReadFile(p)
 	if err != nil {
 		return nil, core.Usage(l10n.T("session.json not found: "+dir, "session.json がありません: "+dir),
-			l10n.T("If the session ended abnormally, run `wincappy recover "+dir+"`", "異常終了したセッションなら `wincappy recover "+dir+"` を実行してください"))
+			l10n.T("If the session ended abnormally, run `cappy recover "+dir+"`", "異常終了したセッションなら `cappy recover "+dir+"` を実行してください"))
 	}
 	var m Metadata
 	if err := json.Unmarshal(data, &m); err != nil {
 		return nil, core.Usage(l10n.T("Cannot read session.json: "+p+": "+err.Error(), "session.json を読めません: "+p+": "+err.Error()),
-			l10n.T("Recreate it with `wincappy recover "+dir+"`", "`wincappy recover "+dir+"` で再生成できます"))
+			l10n.T("Recreate it with `cappy recover "+dir+"`", "`cappy recover "+dir+"` で再生成できます"))
 	}
 	return &Store{Dir: dir, meta: m}, nil
 }

@@ -1,8 +1,6 @@
-package main
+package recorder
 
-import (
-	"golang.org/x/sys/windows"
-)
+import "golang.org/x/sys/windows"
 
 func freeBytes(dir string) (uint64, bool) {
 	p, err := windows.UTF16PtrFromString(dir)
@@ -16,8 +14,5 @@ func freeBytes(dir string) (uint64, bool) {
 	return free, true
 }
 
-// windowsBuild returns the Windows version (major, build).
-func windowsBuild() (uint32, uint32, bool) {
-	v := windows.RtlGetVersion()
-	return v.MajorVersion, v.BuildNumber, true
-}
+// FreeBytes is the free space of the disk of dir.
+func FreeBytes(dir string) (uint64, bool) { return freeBytes(dir) }

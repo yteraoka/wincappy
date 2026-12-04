@@ -192,7 +192,7 @@ func Hint(err error) string {
 	case 401:
 		return l10n.T("Sign in again with `gcloud auth application-default login`", "`gcloud auth application-default login` で認証し直してください")
 	case 403:
-		return l10n.T("Check the credentials and permissions (`wincappy doctor`)", "認証情報と権限を確認してください（`wincappy doctor`）")
+		return l10n.T("Check the credentials and permissions (`cappy doctor`)", "認証情報と権限を確認してください（`cappy doctor`）")
 	case 429:
 		return l10n.T("The quota may be exceeded", "クォータを超えている可能性があります")
 	}

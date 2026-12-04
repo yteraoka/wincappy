@@ -10,9 +10,12 @@ vet:
 	go vet ./...
 	GOOS=windows go vet ./...
 
+# cappy.exe is the CLI; wincappy.exe is the tray app (a GUI program: no console window)
 windows:
-	GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/wincappy-amd64.exe ./cmd/wincappy
-	GOOS=windows GOARCH=arm64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/wincappy-arm64.exe ./cmd/wincappy
+	for arch in amd64 arm64; do \
+		GOOS=windows GOARCH=$$arch go build -trimpath -ldflags "$(LDFLAGS)" -o dist/windows-$$arch/cappy.exe ./cmd/cappy && \
+		GOOS=windows GOARCH=$$arch go build -trimpath -ldflags "$(LDFLAGS) -H windowsgui" -o dist/windows-$$arch/wincappy.exe ./cmd/wincappy || exit 1; \
+	done
 
 clean:
 	rm -rf dist

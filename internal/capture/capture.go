@@ -139,3 +139,98 @@ func Tree(procs []Process, pids []int32) map[int32]bool {
 	}
 	return in
 }
+
+var shellParents = map[string]bool{"explorer.exe": true, "svchost.exe": true, "services.exe": true, "wininit.exe": true, "sihost.exe": true, "runtimebroker.exe": true}
+
+// AppOf returns the executable to record pid by: its top-most ancestor that is not a shell or
+// service host (so a browser's audio process maps to the browser).
+func AppOf(procs []Process, pid int32) string {
+	parent := map[int32]int32{}
+	exe := map[int32]string{}
+	for _, p := range procs {
+		parent[p.PID], exe[p.PID] = p.Parent, p.Exe
+	}
+	name := exe[pid]
+	for cur, n := pid, 0; n < 64; n++ {
+		pp, ok := parent[cur]
+		if !ok || pp == cur || exe[pp] == "" || shellParents[strings.ToLower(exe[pp])] {
+			break
+		}
+		cur = pp
+		name = exe[cur]
+	}
+	return name
+}
+
+// meetingRank orders candidates: meeting apps, then browsers, then the rest.
+var meetingRank = map[string]int{
+	"zoom.exe": 3, "ms-teams.exe": 3, "teams.exe": 3, "ciscocollabhost.exe": 3, "webexmta.exe": 3, "atmgr.exe": 3,
+	"slack.exe": 2, "discord.exe": 2,
+	"chrome.exe": 1, "msedge.exe": 1, "firefox.exe": 1, "brave.exe": 1,
+}
+
+var ignoredApps = map[string]bool{"": true, "audiodg.exe": true, "svchost.exe": true, "system": true, "explorer.exe": true}
+
+// Candidate is an app that can be recorded.
+type Candidate struct {
+	Exe     string
+	Playing bool
+	Meeting bool
+}
+
+// Candidates turns the audio sessions into apps to offer (meeting apps and playing apps first).
+func Candidates(sessions []Session, procs []Process, self int32) []Candidate {
+	byExe := map[string]*Candidate{}
+	var order []string
+	for _, s := range sessions {
+		if s.PID == self {
+			continue
+		}
+		app := AppOf(procs, s.PID)
+		if app == "" {
+			app = s.Exe
+		}
+		key := strings.ToLower(app)
+		if ignoredApps[key] {
+			continue
+		}
+		c := byExe[key]
+		if c == nil {
+			c = &Candidate{Exe: app, Meeting: meetingRank[key] >= 2}
+			byExe[key] = c
+			order = append(order, key)
+		}
+		c.Playing = c.Playing || s.Playing
+	}
+	out := make([]Candidate, 0, len(order))
+	for _, k := range order {
+		out = append(out, *byExe[k])
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		ri, rj := meetingRank[strings.ToLower(out[i].Exe)], meetingRank[strings.ToLower(out[j].Exe)]
+		if ri != rj {
+			return ri > rj
+		}
+		if out[i].Playing != out[j].Playing {
+			return out[i].Playing
+		}
+		return strings.ToLower(out[i].Exe) < strings.ToLower(out[j].Exe)
+	})
+	return out
+}
+
+// Pick chooses the app for a one-key start: the preferred app if it has a session, otherwise the
+// best meeting app (a playing one first). ok is false when there is nothing suitable.
+func Pick(cands []Candidate, preferred string) (Candidate, bool) {
+	for _, c := range cands {
+		if preferred != "" && strings.EqualFold(c.Exe, preferred) {
+			return c, true
+		}
+	}
+	for _, c := range cands {
+		if meetingRank[strings.ToLower(c.Exe)] > 0 {
+			return c, true
+		}
+	}
+	return Candidate{}, false
+}

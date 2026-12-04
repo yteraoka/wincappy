@@ -61,7 +61,7 @@ func (a *Amazon) Submit(ctx context.Context, t Track, o Options) (session.JobHan
 	core.Log.Info("Upload started " + obj.URI())
 	if err := a.Session.Upload(ctx, t.Path, obj, "audio/wav"); err != nil {
 		return session.JobHandle{}, core.Service(l10n.T("Upload to S3 failed: "+err.Error(), "S3 へのアップロードに失敗しました: "+err.Error()),
-			l10n.T("Check the write permission (s3:PutObject) on bucket "+a.Bucket+" (`wincappy doctor`)", "バケット "+a.Bucket+" への書き込み権限（s3:PutObject）を確認してください（`wincappy doctor`）"))
+			l10n.T("Check the write permission (s3:PutObject) on bucket "+a.Bucket+" (`cappy doctor`)", "バケット "+a.Bucket+" への書き込み権限（s3:PutObject）を確認してください（`cappy doctor`）"))
 	}
 	diar := o.Diarization
 	var note string
@@ -131,8 +131,8 @@ func (a *Amazon) hint(err error) string {
 		return l10n.T("Check that custom vocabulary "+a.VocabularyName+" is in the same Region and language and is READY",
 			"カスタム語彙 "+a.VocabularyName+" が同じリージョン・言語にあり、READY になっているか確認してください")
 	case code == "AccessDeniedException":
-		return l10n.T("Check that IAM allows transcribe:StartTranscriptionJob and others, and s3:GetObject on the audio (`wincappy doctor`)",
-			"IAM で transcribe:StartTranscriptionJob などと、音声への s3:GetObject が許可されているか確認してください（`wincappy doctor`）")
+		return l10n.T("Check that IAM allows transcribe:StartTranscriptionJob and others, and s3:GetObject on the audio (`cappy doctor`)",
+			"IAM で transcribe:StartTranscriptionJob などと、音声への s3:GetObject が許可されているか確認してください（`cappy doctor`）")
 	case code == "LimitExceededException":
 		return l10n.T("A limit such as the number of concurrent jobs is exceeded. Run again later", "同時に実行できるジョブ数などの上限を超えています。時間をおいて再実行してください")
 	}

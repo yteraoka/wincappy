@@ -1,4 +1,4 @@
-// Command wincappy records the audio of a meeting app and the microphone on Windows as separate
+// Command cappy records the audio of a meeting app and the microphone on Windows as separate
 // tracks, transcribes them in the cloud and summarizes the meeting.
 package main
 
@@ -63,13 +63,13 @@ func commands() []command {
 }
 
 func usage(w io.Writer) {
-	fmt.Fprintln(w, l10n.T("Usage: wincappy <command> [options]", "使い方: wincappy <コマンド> [オプション]"))
+	fmt.Fprintln(w, l10n.T("Usage: cappy <command> [options]", "使い方: cappy <コマンド> [オプション]"))
 	fmt.Fprintln(w)
 	for _, c := range commands() {
 		fmt.Fprintf(w, "  %-11s %s\n", c.name, c.summary())
 	}
 	fmt.Fprintln(w)
-	fmt.Fprintln(w, l10n.T("Run `wincappy <command> -h` for the options of a command.", "各コマンドのオプションは `wincappy <コマンド> -h` で確認できます。"))
+	fmt.Fprintln(w, l10n.T("Run `cappy <command> -h` for the options of a command.", "各コマンドのオプションは `cappy <コマンド> -h` で確認できます。"))
 }
 
 func main() {
@@ -81,7 +81,7 @@ func run(args []string) int {
 		usage(os.Stdout)
 		if !core.Exists(config.DefaultPath()) {
 			fmt.Println()
-			fmt.Println(l10n.T("There is no config file yet. Create one with `wincappy init`.", "設定ファイルがまだありません。`wincappy init` で作成してください。"))
+			fmt.Println(l10n.T("There is no config file yet. Create one with `cappy init`.", "設定ファイルがまだありません。`cappy init` で作成してください。"))
 		}
 		return 0
 	}
@@ -170,7 +170,7 @@ func newFlags(name, synopsis string) *flag.FlagSet {
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
 	fs.SetOutput(os.Stdout)
 	fs.Usage = func() {
-		fmt.Println(l10n.T("Usage: ", "使い方: ") + "wincappy " + name + " " + synopsis)
+		fmt.Println(l10n.T("Usage: ", "使い方: ") + "cappy " + name + " " + synopsis)
 		fmt.Println()
 		fs.PrintDefaults()
 	}
@@ -185,7 +185,7 @@ func parse(fs *flag.FlagSet, args []string) ([]string, error) {
 			if errors.Is(err, flag.ErrHelp) {
 				return nil, err
 			}
-			return nil, core.Usage(err.Error(), l10n.T("See `wincappy "+fs.Name()+" -h`", "`wincappy "+fs.Name()+" -h` を参照してください"))
+			return nil, core.Usage(err.Error(), l10n.T("See `cappy "+fs.Name()+" -h`", "`cappy "+fs.Name()+" -h` を参照してください"))
 		}
 		rest := fs.Args()
 		if len(rest) == 0 {
@@ -226,7 +226,7 @@ func (c *common) load() (config.Profile, error) {
 func sessionDir(pos []string, cmd string) (string, error) {
 	if len(pos) != 1 {
 		return "", core.Usage(l10n.T("Give one session directory", "セッションディレクトリを 1 つ指定してください"),
-			l10n.T("e.g. wincappy "+cmd+" %USERPROFILE%\\Recordings\\wincappy\\2026-11-11T1000_weekly-sync", "例: wincappy "+cmd+" %USERPROFILE%\\Recordings\\wincappy\\2026-11-11T1000_weekly-sync"))
+			l10n.T("e.g. cappy "+cmd+" %USERPROFILE%\\Recordings\\wincappy\\2026-11-11T1000_weekly-sync", "例: cappy "+cmd+" %USERPROFILE%\\Recordings\\wincappy\\2026-11-11T1000_weekly-sync"))
 	}
 	dir := core.ExpandHome(pos[0])
 	if !core.Exists(dir) {
@@ -236,6 +236,6 @@ func sessionDir(pos []string, cmd string) (string, error) {
 }
 
 func runVersion(context.Context, []string) error {
-	fmt.Println("wincappy " + core.Version)
+	fmt.Println("cappy " + core.Version)
 	return nil
 }

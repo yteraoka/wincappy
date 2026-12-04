@@ -1,4 +1,6 @@
-package main
+// Package pipeline runs the transcription, the speaker naming and the summary of a session
+// (shared by the cappy CLI and the wincappy tray app).
+package pipeline
 
 import (
 	"context"
@@ -18,16 +20,16 @@ import (
 	tr "github.com/yteraoka/wincappy/internal/transcript"
 )
 
-// transcribeRequest is what `transcribe` (and `record --transcribe`) asks for.
-type transcribeRequest struct {
-	provider       string
-	model          string
-	language       string
-	mix            bool
-	formats        []tr.Format
-	force          bool
-	keepRemote     bool
-	backupExisting bool
+// TranscribeRequest is what `transcribe` (and `record --transcribe`) asks for.
+type TranscribeRequest struct {
+	Provider       string
+	Model          string
+	Language       string
+	Mix            bool
+	Formats        []tr.Format
+	Force          bool
+	KeepRemote     bool
+	BackupExisting bool
 }
 
 func needSet(v, key, profile, section string) error {
@@ -38,9 +40,9 @@ func needSet(v, key, profile, section string) error {
 		l10n.T("Set "+key+" in [profiles."+profile+"."+section+"] of "+config.DefaultPath(), config.DefaultPath()+" の [profiles."+profile+"."+section+"] に "+key+" を書いてください"))
 }
 
-// makeProvider creates the transcription provider and the run options.
-func makeProvider(ctx context.Context, p config.Profile, req transcribeRequest) (transcribe.Provider, transcribe.RunOptions, error) {
-	providerName := req.provider
+// MakeProvider creates the transcription provider and the run options.
+func MakeProvider(ctx context.Context, p config.Profile, req TranscribeRequest) (transcribe.Provider, transcribe.RunOptions, error) {
+	providerName := req.Provider
 	if providerName == "" {
 		providerName = p.Transcribe.Provider
 	}
@@ -51,18 +53,18 @@ func makeProvider(ctx context.Context, p config.Profile, req transcribeRequest) 
 	if !ok {
 		return nil, transcribe.RunOptions{}, core.Usage(l10n.T("Invalid --provider: "+providerName+" (google / aws / azure / none)", "--provider が不正です: "+providerName+"（google / aws / azure / none）"))
 	}
-	model := req.model
+	model := req.Model
 	if model == "" && providerName == p.Transcribe.Provider {
 		model = p.Transcribe.Model
 	}
 	svc := config.ServiceFor(providerName, model)
-	if req.model != "" && svc == config.ServiceAmazon {
+	if req.Model != "" && svc == config.ServiceAmazon {
 		return nil, transcribe.RunOptions{}, core.Usage(l10n.T("--model can be used only with provider google or azure (Amazon Transcribe has no model to choose)", "--model は provider が google か azure のときだけ使えます（Amazon Transcribe にはモデルの選択がありません）"))
 	}
 	t := p.Transcribe
 	opts := transcribe.RunOptions{
-		Language: req.language, Mix: req.mix, Formats: req.formats, Diarization: t.Diarization, WordTimestamps: t.WordTimestamps,
-		MaxSpeakers: t.MaxSpeakers, Force: req.force, BackupExisting: req.backupExisting,
+		Language: req.Language, Mix: req.Mix, Formats: req.Formats, Diarization: t.Diarization, WordTimestamps: t.WordTimestamps,
+		MaxSpeakers: t.MaxSpeakers, Force: req.Force, BackupExisting: req.BackupExisting,
 	}
 	if opts.Language == "" {
 		opts.Language = p.Language
@@ -86,7 +88,7 @@ func makeProvider(ctx context.Context, p config.Profile, req transcribeRequest) 
 		if err != nil {
 			return nil, opts, err
 		}
-		opts.Cleanup = p.Google.DeleteRemoteAfter && !req.keepRemote
+		opts.Cleanup = p.Google.DeleteRemoteAfter && !req.KeepRemote
 		opts.Location = tmp.GeminiLocation()
 		return g, opts, nil
 	case config.ServiceSpeech:
@@ -104,7 +106,7 @@ func makeProvider(ctx context.Context, p config.Profile, req transcribeRequest) 
 		if err != nil {
 			return nil, opts, err
 		}
-		opts.Cleanup = p.AWS.DeleteRemoteAfter && !req.keepRemote
+		opts.Cleanup = p.AWS.DeleteRemoteAfter && !req.KeepRemote
 		opts.Location = s.Region()
 		return a, opts, nil
 	case config.ServiceAzure:
@@ -118,9 +120,9 @@ func makeProvider(ctx context.Context, p config.Profile, req transcribeRequest) 
 	return nil, opts, nil
 }
 
-// runTranscription transcribes a session (provider none does nothing).
-func runTranscription(ctx context.Context, store *session.Store, p config.Profile, req transcribeRequest) (bool, error) {
-	provider, opts, err := makeProvider(ctx, p, req)
+// Transcribe transcribes a session (provider none does nothing).
+func Transcribe(ctx context.Context, store *session.Store, p config.Profile, req TranscribeRequest) (bool, error) {
+	provider, opts, err := MakeProvider(ctx, p, req)
 	if err != nil {
 		return false, err
 	}
@@ -128,7 +130,7 @@ func runTranscription(ctx context.Context, store *session.Store, p config.Profil
 		core.Console.Println(l10n.T("Provider is none, so no transcription (recording only)", "プロバイダが none のため、文字起こしは行いません（録音のみ）"))
 		return false, nil
 	}
-	if req.mix {
+	if req.Mix {
 		core.Console.Println(l10n.T("Note: --mix loses the distinction between you and the remote side; speakers are told apart only by the provider's diarization",
 			"注意: --mix では自分と相手の区別が失われ、話者の区別はプロバイダの話者分離に頼ります"))
 	}
@@ -150,7 +152,7 @@ func runTranscription(ctx context.Context, store *session.Store, p config.Profil
 	return true, nil
 }
 
-func validEffort(e string) error {
+func ValidEffort(e string) error {
 	if e == "" {
 		return nil
 	}
@@ -162,8 +164,8 @@ func validEffort(e string) error {
 	return core.Usage(l10n.T("Invalid --effort: "+e+" (low / medium / high / xhigh / max)", "--effort が不正です: "+e+"（low / medium / high / xhigh / max）"))
 }
 
-// validateModel checks that the model can be used with the summary provider.
-func validateModel(model string, p config.Profile) error {
+// ValidateModel checks that the model can be used with the summary provider.
+func ValidateModel(model string, p config.Profile) error {
 	if p.SummaryProvider() == "local" {
 		if model == "" {
 			return summary.NoModelError()
@@ -184,8 +186,8 @@ func validateModel(model string, p config.Profile) error {
 	return nil
 }
 
-// summaryModel is the model for summaries (bedrock defaults to Claude).
-func summaryModel(p config.Profile, override string) string {
+// SummaryModel is the model for summaries (bedrock defaults to Claude).
+func SummaryModel(p config.Profile, override string) string {
 	if override != "" {
 		return override
 	}
@@ -195,30 +197,30 @@ func summaryModel(p config.Profile, override string) string {
 	return p.Summary.Model
 }
 
-type summarizeRequest struct {
-	force          bool
-	model          string
-	effort         string
-	prompt         string
-	explicit       bool
-	backupExisting bool
+type SummarizeRequest struct {
+	Force          bool
+	Model          string
+	Effort         string
+	Prompt         string
+	Explicit       bool
+	BackupExisting bool
 }
 
-func runSummary(ctx context.Context, store *session.Store, p config.Profile, req summarizeRequest) error {
+func Summarize(ctx context.Context, store *session.Store, p config.Profile, req SummarizeRequest) error {
 	if p.SummaryProvider() == "none" {
-		if req.explicit {
+		if req.Explicit {
 			core.Console.Println(l10n.T("Summary provider is none, so no summary", "要約のプロバイダが none のため、要約は行いません"))
 		}
 		return nil
 	}
-	if err := validEffort(req.effort); err != nil {
+	if err := ValidEffort(req.Effort); err != nil {
 		return err
 	}
-	model := summaryModel(p, req.model)
-	if err := validateModel(model, p); err != nil {
+	model := SummaryModel(p, req.Model)
+	if err := ValidateModel(model, p); err != nil {
 		return err
 	}
-	ref := req.prompt
+	ref := req.Prompt
 	if ref == "" {
 		ref = p.Summary.Prompt
 	}
@@ -231,7 +233,7 @@ func runSummary(ctx context.Context, store *session.Store, p config.Profile, req
 		return err
 	}
 	if p.Speakers.Auto {
-		if err := inferSpeakers(ctx, store, p, client, speakersRequest{quiet: true}); err != nil {
+		if err := InferSpeakers(ctx, store, p, client, SpeakersRequest{Quiet: true}); err != nil {
 			core.Console.ClearStatus()
 			if ctx.Err() != nil {
 				return ctx.Err()
@@ -247,13 +249,13 @@ func runSummary(ctx context.Context, store *session.Store, p config.Profile, req
 	if err != nil {
 		return err
 	}
-	effort := req.effort
+	effort := req.Effort
 	if effort == "" {
 		effort = p.Summary.Effort
 	}
 	s := &summary.Summarizer{Store: store, Client: client, Opts: summary.Options{
 		Model: model, FallbackModel: p.Summary.EffectiveFallback(model), Effort: effort, MaxTokens: p.Summary.MaxTokens,
-		Language: p.Language, Instructions: instr, Template: tmpl, Force: req.force, BackupExisting: req.backupExisting,
+		Language: p.Language, Instructions: instr, Template: tmpl, Force: req.Force, BackupExisting: req.BackupExisting,
 	}}
 	out, err := s.Run(ctx)
 	core.Console.ClearStatus()
@@ -269,32 +271,32 @@ func runSummary(ctx context.Context, store *session.Store, p config.Profile, req
 	return nil
 }
 
-type speakersRequest struct {
-	force  bool
-	model  string
-	effort string
-	quiet  bool
+type SpeakersRequest struct {
+	Force  bool
+	Model  string
+	Effort string
+	Quiet  bool
 }
 
-func inferSpeakers(ctx context.Context, store *session.Store, p config.Profile, client summary.Client, req speakersRequest) error {
+func InferSpeakers(ctx context.Context, store *session.Store, p config.Profile, client summary.Client, req SpeakersRequest) error {
 	if p.SummaryProvider() == "none" {
 		return core.Usage(l10n.T("The summary provider of profile "+p.Name+" is none, so there is no model to name the speakers with", "プロファイル "+p.Name+" の要約プロバイダが none のため、話者の名前を推定するモデルがありません"),
-			l10n.T("Set provider in [profiles."+p.Name+".summary], or give the names with `wincappy speakers --set`", "[profiles."+p.Name+".summary] の provider を設定するか、`wincappy speakers --set` で名前を指定してください"))
+			l10n.T("Set provider in [profiles."+p.Name+".summary], or give the names with `cappy speakers --set`", "[profiles."+p.Name+".summary] の provider を設定するか、`cappy speakers --set` で名前を指定してください"))
 	}
-	if err := validEffort(req.effort); err != nil {
+	if err := ValidEffort(req.Effort); err != nil {
 		return err
 	}
-	model := req.model
+	model := req.Model
 	if model == "" {
 		model = p.Speakers.Model
 	}
 	if model == "" {
-		model = summaryModel(p, "")
+		model = SummaryModel(p, "")
 	}
-	if err := validateModel(model, p); err != nil {
+	if err := ValidateModel(model, p); err != nil {
 		return err
 	}
-	effort := req.effort
+	effort := req.Effort
 	if effort == "" {
 		effort = p.Speakers.Effort
 	}
@@ -307,14 +309,14 @@ func inferSpeakers(ctx context.Context, store *session.Store, p config.Profile, 
 	}
 	core.Console.Status(l10n.T("Naming the speakers ("+model+")…", "話者の名前を推定しています（"+model+"）…"))
 	out, err := summary.InferSpeakers(ctx, store, client, summary.SpeakerOptions{Model: model, FallbackModel: p.Summary.EffectiveFallback(model),
-		Effort: effort, MaxTokens: p.Summary.MaxTokens, Me: p.Speakers.Me, Force: req.force})
+		Effort: effort, MaxTokens: p.Summary.MaxTokens, Me: p.Speakers.Me, Force: req.Force})
 	core.Console.ClearStatus()
 	if err != nil {
 		return err
 	}
 	switch {
 	case out.NothingToName:
-		if !req.quiet {
+		if !req.Quiet {
 			core.Console.Println(l10n.T("No speakers to name (the transcription has no speaker labels)", "名前を推定できる話者がいません（文字起こしに話者の区別がありません）"))
 		}
 		return nil
@@ -322,7 +324,7 @@ func inferSpeakers(ctx context.Context, store *session.Store, p config.Profile, 
 		if _, err := summary.ApplyNames(store, p.Speakers.Me); err != nil {
 			return err
 		}
-		if req.quiet {
+		if req.Quiet {
 			return nil
 		}
 		core.Console.Println(l10n.T("Speakers were already named from the same transcript (use --force to infer again):", "同じ文字起こしから推定済みです（推定し直すには --force）:"))
@@ -332,11 +334,11 @@ func inferSpeakers(ctx context.Context, store *session.Store, p config.Profile, 
 		}
 		core.Console.Println(l10n.T("Named the speakers:", "話者の名前を推定しました:"))
 	}
-	return printNames(store, p)
+	return PrintNames(store, p)
 }
 
-// printNames shows each speaker's name and where it comes from.
-func printNames(store *session.Store, p config.Profile) error {
+// PrintNames shows each speaker's name and where it comes from.
+func PrintNames(store *session.Store, p config.Profile) error {
 	doc, err := transcribe.LoadDocument(store.Path(tr.JSON.FileName("transcript")))
 	if err != nil {
 		doc, err = transcribe.LoadDocument(store.Path(tr.JSON.FileName(summary.LiveBase)))

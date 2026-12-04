@@ -4,7 +4,7 @@
 
 ## 設定ファイル
 
-`wincappy init` で `%APPDATA%\wincappy\config.toml` を作ります（別の場所を使うには `WINCAPPY_CONFIG`）。すべての項目は [config.example.toml](../config.example.toml) にあります。構成は cappy と同じで、`[profiles.<名前>]` のプロファイルに `google` / `aws` / `azure` のアカウント、`transcribe`、`summary`、`speakers`、`screenshot` の各セクションを書きます。プロファイルは `--profile <名前>` で選びます。
+`cappy init` で `%APPDATA%\wincappy\config.toml` を作ります（別の場所を使うには `WINCAPPY_CONFIG`）。すべての項目は [config.example.toml](../config.example.toml) にあります。構成は cappy と同じで、`[profiles.<名前>]` のプロファイルに `google` / `aws` / `azure` のアカウント、`transcribe`、`summary`、`speakers`、`screenshot` の各セクションを書きます。プロファイルは `--profile <名前>` で選びます。
 
 設定ファイルに認証情報は書かないでください。
 
@@ -22,7 +22,7 @@ gcloud storage buckets create gs://my-wincappy-bucket --project my-project --loc
 - 送信する音声（16 kHz・モノラルの WAV）は `gs://<バケット>/wincappy/<セッション ID>/` に置き、文字起こしの後に削除します（`delete_remote_after`）。念のため 1 日で削除するライフサイクルルールを付けておくと安心です。
 - 長い録音は `chunk_minutes`（既定 14 分）ごとに分けて並行して送ります。結果はセッションディレクトリにキャッシュするため、中断しても続きから再開します。
 - 要約に Claude を使うときは、先に Model Garden でモデルを有効にしてください。
-- `wincappy doctor` で認証、バケット、モデルへのアクセスを確認できます。
+- `cappy doctor` で認証、バケット、モデルへのアクセスを確認できます。
 
 ## AWS（Amazon Transcribe、Bedrock の要約）
 

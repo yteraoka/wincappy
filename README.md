@@ -2,7 +2,14 @@
 
 English | [日本語](./README.ja.md)
 
-wincappy is a Windows CLI that records a meeting app's audio (the remote side) and your microphone (you) as separate tracks, without a virtual audio device or Stereo Mix, then transcribes and summarizes the meeting. It is the Windows version of [cappy](https://github.com/yteraoka/cappy) (macOS) and uses the same session format, config file layout and cloud services.
+wincappy records a meeting app's audio (the remote side) and your microphone (you) as separate tracks, without a virtual audio device or Stereo Mix, then transcribes and summarizes the meeting, on Windows. It is the Windows version of [cappy](https://github.com/yteraoka/cappy) (macOS) and uses the same session format, config file layout and cloud services.
+
+Two programs:
+
+- **wincappy.exe** — a tray app in the notification area: choose the meeting app from the menu (or press Ctrl+Alt+R), and it transcribes and summarizes in the background after you stop. See [wincappy (tray app)](./docs/tray.md).
+- **cappy.exe** — the command-line tool, with the same commands as cappy on macOS (`cappy record`, `cappy transcribe`, `cappy summarize`, ...).
+
+Features:
 
 - Transcription: Gemini on Vertex AI (`gemini-3.5-transcribe`, the default), Amazon Transcribe, or MAI-Transcribe on Azure Speech (`MAI-Transcribe-2.5`)
 - Summary: Claude / Gemini on Vertex AI, models on Amazon Bedrock (Claude, Kimi K3.1, GLM-5.3, ...), or a local LLM server (Ollama, LM Studio, ...)
@@ -10,10 +17,10 @@ wincappy is a Windows CLI that records a meeting app's audio (the remote side) a
 
 How it works:
 
-- The remote side is captured from the meeting app's processes only, with WASAPI **process loopback** (the app's process tree, so Teams' WebView2 processes are included). Other apps' sounds and notification sounds are not recorded. `--system` records everything except wincappy itself.
+- The remote side is captured from the meeting app's processes only, with WASAPI **process loopback** (the app's process tree, so Teams' WebView2 processes are included). Other apps' sounds and notification sounds are not recorded. `--system` records everything except the recording process itself.
 - Your voice comes from the default input device (following changes of the default device) or the device you choose.
 - Both streams are stamped with the performance counter and placed on one timeline, so the two tracks stay aligned (silence is written while the app plays nothing).
-- All state from recording to summary is kept in `session.json`. If wincappy stops halfway, `wincappy transcribe <dir>` resumes, and `wincappy recover <dir>` repairs a session that ended abnormally.
+- All state from recording to summary is kept in `session.json`. If it stops halfway, `cappy transcribe <dir>` resumes, and `cappy recover <dir>` repairs a session that ended abnormally.
 
 ## Requirements
 
@@ -25,37 +32,48 @@ How it works:
 Build it with Go 1.26 or later (any OS can cross-compile the Windows binary):
 
 ```powershell
-go install github.com/yteraoka/wincappy/cmd/wincappy@latest
+go install github.com/yteraoka/wincappy/cmd/...@latest
 # or
-make windows   # dist\wincappy-amd64.exe, dist\wincappy-arm64.exe
+make windows   # dist\windows-amd64\{cappy,wincappy}.exe, dist\windows-arm64\...
+```
+
+`go install` builds both, but builds `wincappy.exe` as a console program; for the tray app without a console window, build with `-ldflags -H=windowsgui` (as `make windows` does):
+
+```powershell
+go build -ldflags -H=windowsgui -o wincappy.exe ./cmd/wincappy
 ```
 
 ## Quick start
 
+Tray app: start `wincappy.exe`, join the meeting, then right-click the icon > Record > the meeting app (or Ctrl+Alt+R). Stop from the menu or with Ctrl+Alt+R.
+
+Command line:
+
 ```powershell
-wincappy init      # create %APPDATA%\wincappy\config.toml interactively
-wincappy doctor    # check Windows, devices, authentication, settings and buckets
-wincappy apps      # find the meeting app (PID, process name, --app to use)
+cappy init      # create %APPDATA%\wincappy\config.toml interactively
+cappy doctor    # check Windows, devices, authentication, settings and buckets
+cappy apps      # find the meeting app (PID, process name, --app to use)
 
 # Record Teams (stop with Ctrl-C), then transcribe and summarize
-wincappy record --app teams --name weekly-sync --transcribe --summarize
+cappy record --app teams --name weekly-sync --transcribe --summarize
 
 # Record Zoom for at most 90 minutes
-wincappy record --app zoom --duration 90m
+cappy record --app zoom --duration 90m
 
 # Meet in Chrome (all tabs of Chrome are recorded)
-wincappy record --app chrome --transcribe
+cappy record --app chrome --transcribe
 ```
 
 Results are saved under `%USERPROFILE%\Recordings\wincappy\<date>_<name>\` (`transcript.md`, `summary.md`, ...).
 
-While recording: Enter adds a marker (type a label first if you like), Space mutes / unmutes the microphone, s saves a screenshot of the meeting window, Ctrl-C stops. From another terminal or a hotkey tool: `wincappy mic off|on|toggle`, `wincappy shot`.
+While recording: Enter adds a marker (type a label first if you like), Space mutes / unmutes the microphone, s saves a screenshot of the meeting window, Ctrl-C stops. From another terminal or a hotkey tool: `cappy mic off|on|toggle`, `cappy shot`.
 
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
-| [Usage](./docs/usage.md) | Commands and options, mic mute, screenshots, exit codes |
+| [wincappy (tray app)](./docs/tray.md) | Menu, hotkeys, notifications |
+| [Usage (cappy CLI)](./docs/usage.md) | Commands and options, mic mute, screenshots, exit codes |
 | [Setup](./docs/setup.md) | Config file, Google Cloud, AWS, Azure, local LLM |
 | [Output](./docs/output.md) | Files in the session directory |
 | [Differences from cappy](./docs/differences.md) | What is the same, what is Windows specific, what is not available yet |

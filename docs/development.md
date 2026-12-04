@@ -3,10 +3,13 @@
 English | [日本語](./development.ja.md)
 
 ```text
-cmd/wincappy           the CLI (commands, key input, status line)
+cmd/cappy              the CLI (commands, key input, status line)
+cmd/wincappy           the tray app (notification area icon, menu, hotkeys, notifications)
+internal/recorder      the recording session shared by both (streams, tracks, mute, markers, screenshots)
+internal/pipeline      transcription, speaker naming and summary of a session, shared by both
 internal/capture       WASAPI process loopback and microphone capture, the recorder that aligns and mixes streams
 internal/screenshot    window capture (EnumWindows / PrintWindow) to PNG
-internal/control       runtime files for `wincappy mic` / `wincappy shot`
+internal/control       runtime files for `cappy mic` / `cappy shot`
 internal/audio         WAV read / write / repair, resampling to 16 kHz, split, mix, timeline
 internal/session       session.json, conversion and recovery
 internal/transcript    segments, speaker labels, md / json / srt
@@ -21,7 +24,7 @@ internal/l10n          English / Japanese messages
 ```sh
 go test ./...                      # runs on any OS (Windows-only code is behind build tags)
 GOOS=windows go vet ./...
-make windows                       # dist/wincappy-amd64.exe, dist/wincappy-arm64.exe
+make windows                       # dist/windows-amd64/{cappy,wincappy}.exe, dist/windows-arm64/...
 ```
 
 The recorder (`internal/capture/recorder.go`) is platform independent and tested with fake streams; the COM code is in `*_windows.go` files.

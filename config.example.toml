@@ -1,5 +1,5 @@
 # Example of %APPDATA%\wincappy\config.toml (WINCAPPY_CONFIG to use another path)
-# `wincappy init` creates a config file interactively; this file lists all the settings.
+# `cappy init` creates a config file interactively; this file lists all the settings.
 # The format is the same as cappy's config.toml (settings for features wincappy does not have are ignored).
 # Do not write credentials here (Google uses Application Default Credentials, AWS uses %USERPROFILE%\.aws profiles,
 # Azure uses AZURE_SPEECH_KEY, Windows Credential Manager or the Azure CLI)
@@ -11,7 +11,7 @@
 #   [profiles.<name>.transcribe]       transcription: provider (which cloud) and model (what to use)
 #   [profiles.<name>.summary]          meeting summary: provider (which cloud) and model (what to use)
 #   [profiles.<name>.speakers]         naming the speakers from what was said (uses a model on the summary cloud)
-#   [profiles.<name>.screenshot]       which window the screenshots while recording (s key / wincappy shot) capture
+#   [profiles.<name>.screenshot]       which window the screenshots while recording (s key / cappy shot) capture
 
 [profiles.default]
 language = "ja-JP"           # meeting language; also used for the headings and speaker names in transcript.md and summary.md
@@ -52,14 +52,14 @@ auto = false                 # if true, summarize automatically after transcribe
 # instructions_file = "~/wincappy/summary-instructions.md"  # extra instructions on how to write the summary
 # prompt = "minutes"         # template for the structure (prompts\minutes.md next to config.toml, or a path to a .md file)
 
-# Work out the speakers' names (Me, Remote 1, ...) from what was said, and write them into the transcript (wincappy speakers)
+# Work out the speakers' names (Me, Remote 1, ...) from what was said, and write them into the transcript (cappy speakers)
 # [profiles.default.speakers]
 # auto = true                # infer automatically before summarizing
 # me = "Teraoka"             # your own (microphone) name; also a clue for the inference
 # model = "gemini-4-argon"   # default: summary.model
 # effort = "low"
 
-# Screenshots while recording (s key / wincappy shot)
+# Screenshots while recording (s key / cappy shot)
 # [profiles.default.screenshot]
 # Windows whose title matches one of these (the meeting window) are captured first. Regular expressions, case-insensitive.
 # window_titles = ["^Meet - |Google Meet", "Zoom Meeting|Zoom Webinar|Zoom ミーティング|Zoom ウェビナー|^Zoom$", "Microsoft Teams", "Webex", "Whereby|Jitsi Meet"]

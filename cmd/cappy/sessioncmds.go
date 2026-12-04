@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"github.com/yteraoka/wincappy/internal/pipeline"
 	"strings"
 
 	"github.com/yteraoka/wincappy/internal/core"
@@ -55,11 +56,11 @@ func runTranscribe(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	done, err := runTranscription(ctx, store, p, transcribeRequest{provider: *provider, model: *model, language: *language, mix: *mix,
-		formats: formats, force: *force, keepRemote: *keep})
+	done, err := pipeline.Transcribe(ctx, store, p, pipeline.TranscribeRequest{Provider: *provider, Model: *model, Language: *language, Mix: *mix,
+		Formats: formats, Force: *force, KeepRemote: *keep})
 	if err != nil {
 		if ctx.Err() != nil {
-			return core.Usage(l10n.T("Interrupted. Resume with `wincappy transcribe "+dir+"`", "中断しました。`wincappy transcribe "+dir+"` で再開できます"))
+			return core.Usage(l10n.T("Interrupted. Resume with `cappy transcribe "+dir+"`", "中断しました。`cappy transcribe "+dir+"` で再開できます"))
 		}
 		return err
 	}
@@ -68,7 +69,7 @@ func runTranscribe(ctx context.Context, args []string) error {
 		auto = summarize.val
 	}
 	if done && auto && !*noSummarize {
-		return runSummary(ctx, store, p, summarizeRequest{explicit: summarize.set})
+		return pipeline.Summarize(ctx, store, p, pipeline.SummarizeRequest{Explicit: summarize.set})
 	}
 	return nil
 }
@@ -141,7 +142,7 @@ func runSummarize(ctx context.Context, args []string) error {
 		return core.Usage(l10n.T("The summary provider of profile "+p.Name+" is none", "プロファイル "+p.Name+" の要約プロバイダが none です"),
 			l10n.T("Set provider in [profiles."+p.Name+".summary]", "[profiles."+p.Name+".summary] の provider を設定してください"))
 	}
-	return runSummary(ctx, store, p, summarizeRequest{force: *force, model: *model, effort: *effort, prompt: *prompt, explicit: true})
+	return pipeline.Summarize(ctx, store, p, pipeline.SummarizeRequest{Force: *force, Model: *model, Effort: *effort, Prompt: *prompt, Explicit: true})
 }
 
 func runSpeakers(ctx context.Context, args []string) error {
@@ -174,7 +175,7 @@ func runSpeakers(ctx context.Context, args []string) error {
 	}
 	switch {
 	case *list:
-		return printNames(store, p)
+		return pipeline.PrintNames(store, p)
 	case *clear:
 		if err := summary.ClearNames(store); err != nil {
 			return err
@@ -203,9 +204,9 @@ func runSpeakers(ctx context.Context, args []string) error {
 			return err
 		}
 		core.Console.Println(l10n.T("Updated the speaker names:", "話者の名前を更新しました:"))
-		return printNames(store, p)
+		return pipeline.PrintNames(store, p)
 	}
-	return inferSpeakers(ctx, store, p, nil, speakersRequest{force: *force, model: *model, effort: *effort})
+	return pipeline.InferSpeakers(ctx, store, p, nil, pipeline.SpeakersRequest{Force: *force, Model: *model, Effort: *effort})
 }
 
 func runRecover(_ context.Context, args []string) error {
@@ -232,6 +233,6 @@ func runRecover(_ context.Context, args []string) error {
 	for id, d := range rep.Durations {
 		core.Console.Println(fmt.Sprintf("  %s: %s", tr.TrackID(id).DisplayName(), core.HMS(d)))
 	}
-	core.Console.Println(l10n.T("Created the files to send. Transcribe: wincappy transcribe "+dir, "送信用ファイルを作成しました。文字起こし: wincappy transcribe "+dir))
+	core.Console.Println(l10n.T("Created the files to send. Transcribe: cappy transcribe "+dir, "送信用ファイルを作成しました。文字起こし: cappy transcribe "+dir))
 	return nil
 }

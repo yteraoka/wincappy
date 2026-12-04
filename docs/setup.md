@@ -4,7 +4,7 @@ English | [日本語](./setup.ja.md)
 
 ## Config file
 
-`wincappy init` creates `%APPDATA%\wincappy\config.toml` (`WINCAPPY_CONFIG` to use another path). [config.example.toml](../config.example.toml) lists every setting. The layout is the same as cappy's: profiles `[profiles.<name>]` with `google` / `aws` / `azure` accounts, `transcribe`, `summary`, `speakers` and `screenshot` sections. Choose a profile with `--profile <name>`.
+`cappy init` creates `%APPDATA%\wincappy\config.toml` (`WINCAPPY_CONFIG` to use another path). [config.example.toml](../config.example.toml) lists every setting. The layout is the same as cappy's: profiles `[profiles.<name>]` with `google` / `aws` / `azure` accounts, `transcribe`, `summary`, `speakers` and `screenshot` sections. Choose a profile with `--profile <name>`.
 
 Do not write credentials in the config file.
 
@@ -22,7 +22,7 @@ gcloud storage buckets create gs://my-wincappy-bucket --project my-project --loc
 - The audio to send (16 kHz mono WAV) is uploaded to `gs://<bucket>/wincappy/<session id>/` and deleted after transcription (`delete_remote_after`). A lifecycle rule that deletes objects after a day is a good safety net.
 - Long recordings are split into chunks of `chunk_minutes` (default 14) and sent in parallel; the results are cached in the session directory, so an interrupted transcription resumes where it stopped.
 - To use Claude for summaries, enable the model in Model Garden first.
-- `wincappy doctor` checks the credentials, the bucket and access to the models.
+- `cappy doctor` checks the credentials, the bucket and access to the models.
 
 ## AWS (Amazon Transcribe, Bedrock summaries)
 

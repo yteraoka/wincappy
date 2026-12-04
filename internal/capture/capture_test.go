@@ -98,3 +98,21 @@ func TestRootsAndNames(t *testing.T) {
 		t.Fatal(n)
 	}
 }
+
+func TestCandidates(t *testing.T) {
+	procs := []Process{{1, 0, "explorer.exe"}, {10, 1, "chrome.exe"}, {11, 10, "chrome.exe"}, {20, 1, "Spotify.exe"}, {30, 1, "Zoom.exe"}, {40, 1, "audiodg.exe"}, {50, 1, "me.exe"}}
+	sessions := []Session{{PID: 11, Exe: "chrome.exe", Playing: true}, {PID: 20, Exe: "Spotify.exe", Playing: true}, {PID: 30, Exe: "Zoom.exe"}, {PID: 40, Exe: "audiodg.exe"}, {PID: 50, Exe: "me.exe"}}
+	c := Candidates(sessions, procs, 50)
+	if len(c) != 3 || c[0].Exe != "Zoom.exe" || c[1].Exe != "chrome.exe" || c[2].Exe != "Spotify.exe" || !c[0].Meeting || c[1].Meeting {
+		t.Fatalf("%+v", c)
+	}
+	if p, ok := Pick(c, "spotify.exe"); !ok || p.Exe != "Spotify.exe" {
+		t.Fatal(p)
+	}
+	if p, ok := Pick(c, ""); !ok || p.Exe != "Zoom.exe" {
+		t.Fatal(p)
+	}
+	if _, ok := Pick(c[2:], ""); ok {
+		t.Fatal("spotify is not a meeting app")
+	}
+}

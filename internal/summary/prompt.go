@@ -96,8 +96,8 @@ func LoadTemplate(ref, dir string) (Template, error) {
 		if !core.Exists(path) {
 			names := strings.Join(AvailableTemplates(dir), ", ")
 			return Template{}, core.Usage(l10n.T("Summary prompt not found: "+ref+" ("+path+")", "要約のテンプレートがありません: "+ref+"（"+path+"）"),
-				l10n.T("Available: "+names+". Create one with `wincappy summarize --print-prompt > "+path+"` and edit it",
-					"使えるもの: "+names+"。`wincappy summarize --print-prompt > "+path+"` で作って編集できます"))
+				l10n.T("Available: "+names+". Create one with `cappy summarize --print-prompt > "+path+"` and edit it",
+					"使えるもの: "+names+"。`cappy summarize --print-prompt > "+path+"` で作って編集できます"))
 		}
 	}
 	data, err := os.ReadFile(path)

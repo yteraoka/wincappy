@@ -9,6 +9,7 @@ import (
 	"golang.org/x/term"
 
 	"github.com/yteraoka/wincappy/internal/core"
+	"github.com/yteraoka/wincappy/internal/recorder"
 )
 
 // keyReader reads the terminal one key at a time while recording.
@@ -26,7 +27,7 @@ func (k *keyReader) restore() {
 }
 
 // startKeys puts the terminal in raw mode and handles Enter / Space / s / Ctrl-C (nil without a terminal).
-func startKeys(r *recording) *keyReader {
+func startKeys(r *recorder.Recording, input *atomic.Value) *keyReader {
 	fd := int(os.Stdin.Fd())
 	if !term.IsTerminal(fd) {
 		return nil
@@ -37,7 +38,7 @@ func startKeys(r *recording) *keyReader {
 	}
 	k := &keyReader{fd: fd, state: st}
 	core.Console.SetRaw(true)
-	r.input.Store("")
+	input.Store("")
 	go func() {
 		buf := make([]byte, 64)
 		var pending []byte
@@ -56,9 +57,9 @@ func startKeys(r *recording) *keyReader {
 				pending = pending[size:]
 				switch {
 				case c == 3: // Ctrl-C
-					r.stop("interrupt")
+					r.Stop("interrupt")
 				case c == '\r' || c == '\n':
-					go r.addMarker(text)
+					go r.AddMarker(text)
 					text = ""
 				case c == 0x7f || c == 8:
 					if text != "" {
@@ -68,15 +69,15 @@ func startKeys(r *recording) *keyReader {
 				case c == 0x15: // Ctrl-U
 					text = ""
 				case text == "" && (c == ' ' || c == '　'):
-					go r.setMuted(!r.muted.Load())
+					go r.ToggleMute()
 				case text == "" && (c == 's' || c == 'ｓ' || c == 'S'):
-					go r.takeShot()
+					go r.Screenshot()
 				case c == 0x1b: // escape sequences (arrow keys ...) are ignored
 					pending = nil
 				case c >= ' ':
 					text += string(c)
 				}
-				r.input.Store(strings.TrimLeft(text, " "))
+				input.Store(strings.TrimLeft(text, " "))
 			}
 		}
 	}()

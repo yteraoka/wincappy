@@ -146,7 +146,7 @@ func (t *Transcriber) ensureSendFiles() error {
 	switch meta.Recording.State {
 	case session.StateRecording:
 		return core.Usage(l10n.T("This session is still recording or ended abnormally", "このセッションは録音中か、異常終了しています"),
-			l10n.T("If it ended abnormally, run `wincappy recover "+t.Store.Dir+"`", "異常終了した場合は `wincappy recover "+t.Store.Dir+"` を実行してください"))
+			l10n.T("If it ended abnormally, run `cappy recover "+t.Store.Dir+"`", "異常終了した場合は `cappy recover "+t.Store.Dir+"` を実行してください"))
 	case session.StateFinalized:
 		core.Console.Println(l10n.T("Creating the files to send…", "送信用ファイルを作成しています…"))
 		if err := session.Convert(t.Store); err != nil {
@@ -469,7 +469,7 @@ func wrap(err error) error {
 	if ae, ok := cloud.AsAPIError(err); ok {
 		switch {
 		case ae.Status == 401 || ae.Status == 403:
-			e.Hint = l10n.T("Check the credentials and permissions (`wincappy doctor`)", "認証情報と権限を確認してください（`wincappy doctor`）")
+			e.Hint = l10n.T("Check the credentials and permissions (`cappy doctor`)", "認証情報と権限を確認してください（`cappy doctor`）")
 		case ae.Status == 404:
 			e.Hint = l10n.T("Check the endpoint, the region and the model", "エンドポイント・リージョン・モデルを確認してください")
 		case ae.Status == 429:

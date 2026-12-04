@@ -225,9 +225,9 @@ func resolveDevice(want string) (Device, error) {
 	case 1:
 		return hits[0], nil
 	case 0:
-		return Device{}, fmt.Errorf("no input device matches %q (see `wincappy devices`)", want)
+		return Device{}, fmt.Errorf("no input device matches %q (see `cappy devices`)", want)
 	}
-	return Device{}, fmt.Errorf("several input devices match %q (use the ID from `wincappy devices`)", want)
+	return Device{}, fmt.Errorf("several input devices match %q (use the ID from `cappy devices`)", want)
 }
 
 func openDevice(id string) (*client, error) {

@@ -1,5 +1,5 @@
 // Package transcribe runs and resumes the transcription of a session. Every state is kept in
-// session.json, so an interrupted `wincappy transcribe` resumes where it stopped.
+// session.json, so an interrupted `cappy transcribe` resumes where it stopped.
 package transcribe
 
 import (
@@ -186,7 +186,7 @@ func syncStatus(h session.JobHandle) Status {
 func syncResult(h session.JobHandle) ([]tr.Segment, error) {
 	s, ok := h.Info["segments"]
 	if !ok {
-		return nil, core.Service(l10n.T("No recognition result", "認識結果がありません"), l10n.T("Start over with `wincappy transcribe --force`", "`wincappy transcribe --force` でやり直してください"))
+		return nil, core.Service(l10n.T("No recognition result", "認識結果がありません"), l10n.T("Start over with `cappy transcribe --force`", "`cappy transcribe --force` でやり直してください"))
 	}
 	var segs []tr.Segment
 	if err := json.Unmarshal([]byte(s), &segs); err != nil {

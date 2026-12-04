@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"github.com/yteraoka/wincappy/internal/pipeline"
 	"os"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/yteraoka/wincappy/internal/config"
 	"github.com/yteraoka/wincappy/internal/core"
 	"github.com/yteraoka/wincappy/internal/l10n"
+	"github.com/yteraoka/wincappy/internal/recorder"
 	"github.com/yteraoka/wincappy/internal/summary"
 	"github.com/yteraoka/wincappy/internal/transcribe"
 )
@@ -61,7 +63,7 @@ func runDoctor(ctx context.Context, args []string) error {
 		return err
 	}
 	d := &doctor{}
-	fmt.Println("wincappy " + core.Version)
+	fmt.Println("cappy " + core.Version)
 	if major, build, ok := windowsBuild(); ok {
 		if major > 10 || build >= 20348 {
 			d.ok(l10n.T(fmt.Sprintf("Windows build %d (app audio capture is available)", build), fmt.Sprintf("Windows build %d（アプリの音声を録音できます）", build)))
@@ -80,7 +82,7 @@ func runDoctor(ctx context.Context, args []string) error {
 	if cfg.Exists {
 		d.ok(l10n.T("Config file: ", "設定ファイル: ") + cfg.Path)
 	} else {
-		d.warn(l10n.T("No config file ("+cfg.Path+"); using the defaults", "設定ファイルがありません（"+cfg.Path+"）。既定値を使います"), l10n.T("Create one with `wincappy init`", "`wincappy init` で作成できます"))
+		d.warn(l10n.T("No config file ("+cfg.Path+"); using the defaults", "設定ファイルがありません（"+cfg.Path+"）。既定値を使います"), l10n.T("Create one with `cappy init`", "`cappy init` で作成できます"))
 	}
 	for _, w := range cfg.Warnings {
 		d.warn(w, "")
@@ -95,7 +97,7 @@ func runDoctor(ctx context.Context, args []string) error {
 	out := p.OutputDirectory()
 	if err := core.CreatePrivateDir(out); err != nil {
 		d.fail(l10n.T("Output directory "+out, "出力先 "+out), err)
-	} else if free, ok := freeBytes(out); ok {
+	} else if free, ok := recorder.FreeBytes(out); ok {
 		d.ok(l10n.T(fmt.Sprintf("Output directory %s (%d MB free)", out, free>>20), fmt.Sprintf("出力先 %s（空き %d MB）", out, free>>20)))
 	} else {
 		d.ok(l10n.T("Output directory ", "出力先 ") + out)
@@ -122,7 +124,7 @@ func runDoctor(ctx context.Context, args []string) error {
 	svc := p.Service()
 	fmt.Println(l10n.T("Transcription: ", "文字起こし: ") + svc.DisplayName())
 	if svc != config.ServiceNone {
-		provider, _, err := makeProvider(cctx, p, transcribeRequest{})
+		provider, _, err := pipeline.MakeProvider(cctx, p, pipeline.TranscribeRequest{})
 		if err != nil {
 			d.fail(l10n.T("Transcription settings and credentials", "文字起こしの設定と認証"), err)
 		} else {
@@ -143,8 +145,8 @@ func runDoctor(ctx context.Context, args []string) error {
 	sp := p.SummaryProvider()
 	fmt.Println(l10n.T("Summary: ", "要約: ") + sp)
 	if sp != "none" {
-		model := summaryModel(p, "")
-		if err := validateModel(model, p); err != nil {
+		model := pipeline.SummaryModel(p, "")
+		if err := pipeline.ValidateModel(model, p); err != nil {
 			d.fail(l10n.T("Summary model", "要約のモデル"), err)
 		} else if client, err := summary.NewClient(cctx, p); err != nil {
 			d.fail(l10n.T("Summary settings and credentials", "要約の設定と認証"), err)
