@@ -1,0 +1,126 @@
+# Example of %APPDATA%\wincappy\config.toml (WINCAPPY_CONFIG to use another path)
+# `cappy init` creates a config file interactively; this file lists all the settings.
+# The format is the same as cappy's config.toml (settings for features wincappy does not have are ignored).
+# Do not write credentials here (Google uses Application Default Credentials, AWS uses %USERPROFILE%\.aws profiles,
+# Azure uses AZURE_SPEECH_KEY, Windows Credential Manager or the Azure CLI)
+#
+# A profile is made of:
+#   [profiles.<name>]                  language, output directory
+#   [profiles.<name>.google] / .aws    cloud accounts shared by transcription and summary
+#   [profiles.<name>.azure]            Azure Speech resource for transcription
+#   [profiles.<name>.transcribe]       transcription: provider (which cloud) and model (what to use)
+#   [profiles.<name>.summary]          meeting summary: provider (which cloud) and model (what to use)
+#   [profiles.<name>.speakers]         naming the speakers from what was said (uses a model on the summary cloud)
+#   [profiles.<name>.screenshot]       which window the screenshots while recording (s key / cappy shot) capture
+
+[profiles.default]
+language = "ja-JP"           # meeting language; also used for the headings and speaker names in transcript.md and summary.md
+output_dir = "~/Recordings/wincappy"   # ~ is %USERPROFILE%; %VARIABLES% are expanded too
+# disk_warn_mb = 1024        # warn when free space drops below this
+# disk_stop_mb = 300         # stop recording safely below this
+
+# Google Cloud account (used with provider = "google" for transcription and summary)
+[profiles.default.google]
+project_id = "my-project"
+bucket = "my-wincappy-bucket"  # bucket that holds the audio to send temporarily
+delete_remote_after = true     # delete the audio in the bucket after transcription
+
+# Transcription
+[profiles.default.transcribe]
+provider = "google"          # google / aws / azure / none (record only; nothing is sent)
+model = "gemini-3.5-transcribe"  # with google, only gemini-* models (Speech-to-Text v2 is not supported yet)
+location = "global"          # global / us / eu
+# chunk_minutes = 14         # length of one request (minutes). Gemini: 1-15 (default 14). Azure: 1-120 (default 30)
+# diarization = true         # speaker diarization on the remote track
+# word_timestamps = true     # word timestamps (without them, segment times are estimated)
+# custom_vocabulary = ["wincappy", "Vertex AI"]  # Gemini, Azure (phraseList): proper nouns and other words to favor
+# max_speakers = 6           # Amazon Transcribe (2-30), Azure
+# vocabulary_name = "my-terms"        # Amazon Transcribe: custom vocabulary registered in advance (same Region and language)
+# language_model_name = "my-model"    # Amazon Transcribe: custom language model created in advance
+# transcribe_style = "verbatim"       # Azure: verbatim (keeps fillers, the default) / clean (tidied for reading)
+
+# Meeting summary
+[profiles.default.summary]
+# provider = "google"        # google (Vertex AI) / aws (Amazon Bedrock) / local (an OpenAI-compatible server) / none. Default: transcribe.provider
+# project_id = "my-project"  # default: google.project_id
+region = "global"            # google: global / us / eu
+model = "gemini-4-argon"     # gemini-* uses Gemini, claude-* uses Claude (e.g. "claude-opus-5-5")
+# fallback_model = "claude-opus-4-8"  # model to retry with when the summary is refused (default: claude-opus-4-8 for Claude; "" disables)
+effort = "high"              # low / medium / high / xhigh / max
+# max_tokens = 32000
+auto = false                 # if true, summarize automatically after transcribe (suppress with --no-summarize)
+# instructions_file = "~/wincappy/summary-instructions.md"  # extra instructions on how to write the summary
+# prompt = "minutes"         # template for the structure (prompts\minutes.md next to config.toml, or a path to a .md file)
+
+# Work out the speakers' names (Me, Remote 1, ...) from what was said, and write them into the transcript (cappy speakers)
+# [profiles.default.speakers]
+# auto = true                # infer automatically before summarizing
+# me = "Teraoka"             # your own (microphone) name; also a clue for the inference
+# model = "gemini-4-argon"   # default: summary.model
+# effort = "low"
+
+# Screenshots while recording (s key / cappy shot)
+# [profiles.default.screenshot]
+# Windows whose title matches one of these (the meeting window) are captured first. Regular expressions, case-insensitive.
+# window_titles = ["^Meet - |Google Meet", "Zoom Meeting|Zoom Webinar|Zoom ミーティング|Zoom ウェビナー|^Zoom$", "Microsoft Teams", "Webex", "Whereby|Jitsi Meet"]
+
+# AWS account (used with provider = "aws" for transcription and summary)
+# [profiles.default.aws]
+# profile = "my-sso-profile"   # default: AWS_PROFILE, then default
+# region = "ap-northeast-1"    # default: AWS_REGION, then region of the profile
+# bucket = "my-wincappy-bucket"  # S3 bucket for Amazon Transcribe (same Region)
+# delete_remote_after = true
+
+# Example: Amazon Transcribe + Claude on Bedrock
+[profiles.aws]
+
+[profiles.aws.aws]
+region = "ap-northeast-1"
+bucket = "my-wincappy-bucket"
+
+[profiles.aws.transcribe]
+provider = "aws"
+diarization = true
+max_speakers = 10
+
+[profiles.aws.summary]
+region = "jp"                # inference profile scope: global / jp / us / eu / au / apac, or a Region name
+
+# Example: MAI-Transcribe on Azure Speech + Gemini on Vertex AI
+# The key comes from AZURE_SPEECH_KEY, or Windows Credential Manager:
+#   cmdkey /generic:wincappy-azure-speech:my-speech.cognitiveservices.azure.com /user:key /pass:<key>
+# Without either, a Microsoft Entra ID token from the Azure CLI (az login) is used.
+[profiles.azure]
+
+[profiles.azure.azure]
+endpoint = "https://my-speech.cognitiveservices.azure.com"
+# region = "eastus"          # instead of endpoint (API key only)
+
+[profiles.azure.transcribe]
+provider = "azure"
+model = "MAI-Transcribe-2.5"
+
+[profiles.azure.google]
+project_id = "my-project"
+
+[profiles.azure.summary]
+provider = "google"          # omit it for no summary (azure cannot summarize)
+
+# Record only: nothing is sent outside
+[profiles.local-only]
+output_dir = "~/Recordings/local-only"
+
+[profiles.local-only.transcribe]
+provider = "none"
+
+# Summaries with a local LLM server (Ollama, LM Studio, ...) after transcribing in the cloud
+[profiles.local-summary]
+
+[profiles.local-summary.google]
+project_id = "my-project"
+bucket = "my-wincappy-bucket"
+
+[profiles.local-summary.summary]
+provider = "local"
+base_url = "http://localhost:11434/v1"
+model = "qwen3:30b"

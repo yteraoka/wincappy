@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+version: 2
+
+project_name: wincappy
+
+before:
+  hooks:
+    - go mod tidy -diff
+
+builds:
+  - id: cappy
+    main: ./cmd/cappy
+    binary: cappy
+    env: [CGO_ENABLED=0]
+    goos: [windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X github.com/yteraoka/wincappy/internal/core.Version={{ .Version }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+  - id: wincappy
+    main: ./cmd/wincappy
+    binary: wincappy
+    env: [CGO_ENABLED=0]
+    goos: [windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -H windowsgui -X github.com/yteraoka/wincappy/internal/core.Version={{ .Version }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: default
+    ids: [cappy, wincappy]
+    formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - README.ja.md
+      - LICENSE
+      - config.example.toml
+      - docs/*
+
+checksum:
+  name_template: checksums.txt
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude:
+      - "^Release for v"
+      - "^Merge pull request .* from .*/tagpr-from-"
+
+release:
+  prerelease: auto
