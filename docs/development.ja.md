@@ -54,9 +54,12 @@ Go を新しいリリースに上げるときは、`mise.toml` の `go` と `go.
 リリースには [tagpr](https://github.com/Songmu/tagpr) と [GoReleaser](https://goreleaser.com/) を使います。
 
 1. `main` にプッシュするたびに、tagpr がリリース用のプルリクエストを作成・更新します。最新のタグからバージョンを上げ、`CHANGELOG.md` を更新します。パッチより大きく上げるときは、プルリクエストに `minor` または `major` ラベルを付けます。
-2. リリース用のプルリクエストをマージすると、tagpr がタグ `vX.Y.Z` をプッシュし、続けて `release.yml` を呼び出します。
+2. リリース用のプルリクエストをマージすると、tagpr がタグ `vX.Y.Z` をプッシュし、そのタグのプッシュで `release.yml` が実行されます。
 3. `release.yml` は GoReleaser を実行し、windows/amd64 と windows/arm64 の `cappy.exe` と `wincappy.exe` をビルドして、ドキュメントと一緒に zip にまとめ、`checksums.txt` を付けて GitHub リリースを公開します。
 
 `v*` タグを手動でプッシュしても `release.yml` が実行されます。リリースに失敗したときは、Actions タブから `release.yml` をタグを指定して実行してください。
 
-tagpr を使うには **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests** を有効にする必要があります。
+`GITHUB_TOKEN` で作成したプルリクエストやタグでは他のワークフローが起動しないため、tagpr は GitHub App のトークンで実行します。次の設定が必要です。
+
+- GitHub App のリポジトリ変数 `TAGPR_APP_ID` とリポジトリシークレット `TAGPR_APP_PRIVATE_KEY`
+- このリポジトリへの GitHub App のインストール（**Contents**、**Pull requests**、**Issues** を read and write にする）

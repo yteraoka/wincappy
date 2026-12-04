@@ -54,9 +54,12 @@ The recorder (`internal/capture/recorder.go`) is platform independent and tested
 Releases are made with [tagpr](https://github.com/Songmu/tagpr) and [GoReleaser](https://goreleaser.com/).
 
 1. Each push to `main` makes tagpr open or update a release pull request. It bumps the version from the latest tag and updates `CHANGELOG.md`. Label the pull request `minor` or `major` for a bigger bump than a patch.
-2. Merging the release pull request makes tagpr push the tag `vX.Y.Z`. The tagpr workflow then calls `release.yml`.
+2. Merging the release pull request makes tagpr push the tag `vX.Y.Z`. The tag push starts `release.yml`.
 3. `release.yml` runs GoReleaser. It builds `cappy.exe` and `wincappy.exe` for windows/amd64 and windows/arm64, packs them into zip files with the docs, and publishes a GitHub release with `checksums.txt`.
 
 Pushing a `v*` tag by hand also starts `release.yml`. If a release fails, run `release.yml` from the Actions tab with the tag.
 
-tagpr needs **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests** to be turned on.
+tagpr runs with a GitHub App token, because pull requests and tags made with `GITHUB_TOKEN` do not start other workflows. The workflow needs:
+
+- the repository variable `TAGPR_APP_ID` and the repository secret `TAGPR_APP_PRIVATE_KEY` of the GitHub App
+- the GitHub App installed on this repository with **Contents**, **Pull requests** and **Issues** set to read and write

@@ -3,12 +3,6 @@ name: release
 on:
   push:
     tags: ["v*"]
-  workflow_call:
-    inputs:
-      tag:
-        description: The tag to release
-        type: string
-        required: true
   workflow_dispatch:
     inputs:
       tag:
