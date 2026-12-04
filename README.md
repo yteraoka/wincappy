@@ -31,7 +31,7 @@ How it works:
 
 Download the zip for your CPU (`windows_amd64` or `windows_arm64`) from [Releases](https://github.com/yteraoka/wincappy/releases) and put `cappy.exe` and `wincappy.exe` in a folder on your `PATH`.
 
-Or build it with Go 1.26 or later (any OS can cross-compile the Windows binary):
+Or build it with Go 1.27 or later (any OS can cross-compile the Windows binary):
 
 ```powershell
 go install github.com/yteraoka/wincappy/cmd/...@latest

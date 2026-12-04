@@ -21,26 +21,28 @@ internal/core          エラーと終了コード、コンソール、ログ、
 internal/l10n          英語・日本語のメッセージ
 ```
 
+## ツール
+
+Go、golangci-lint、govulncheck、GoReleaser のバージョンは [mise](https://mise.jdx.dev/) の `mise.toml` で管理しています。CI とリリースも同じバージョンを使います。
+
 ```sh
-go test ./...                      # どの OS でも動きます（Windows 専用のコードはビルドタグで分けています）
-GOOS=windows go vet ./...
+mise install                       # mise.toml のツールをインストール
+mise run test                      # go test ./...（どの OS でも動きます。Windows 専用のコードはビルドタグで分けています）
+mise run vet                       # Linux と Windows 向けの go vet
+mise run lint                      # Linux と Windows 向けの golangci-lint（設定は .golangci.yml）
+mise run vulncheck                 # Linux と Windows 向けの govulncheck
+mise run check                     # 上記すべて
+mise run snapshot                  # GoReleaser でリリース用の zip を dist/ に作成
 make windows                       # dist/windows-amd64/{cappy,wincappy}.exe、dist/windows-arm64/...
 ```
 
+Go を新しいリリースに上げるときは、`mise.toml` の `go` と `go.mod` の `toolchain` 行（`go mod edit -toolchain=goX.Y.Z`）を一緒に変更してください。
+
 レコーダー（`internal/capture/recorder.go`）はプラットフォームに依存せず、偽のストリームでテストしています。COM のコードは `*_windows.go` にあります。
-
-## lint と脆弱性スキャン
-
-```sh
-golangci-lint run ./...                # 設定は .golangci.yml
-GOOS=windows golangci-lint run ./...
-govulncheck ./...
-GOOS=windows govulncheck ./...
-```
 
 ## CI
 
-`.github/workflows/ci.yml` は `main` へのプッシュとプルリクエストで実行されます。
+`.github/workflows/ci.yml` は `main` へのプッシュとプルリクエストで実行されます。各ジョブは `jdx/mise-action` で `mise.toml` のツールをインストールします。
 
 - **test**: Ubuntu と Windows で `go vet`、`go test`、`go build`
 - **lint**: `GOOS=linux` と `GOOS=windows` で golangci-lint

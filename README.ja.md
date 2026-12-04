@@ -31,7 +31,7 @@ wincappy は、Windows で会議アプリの音声（相手）とマイク（自
 
 [Releases](https://github.com/yteraoka/wincappy/releases) から CPU に合った zip（`windows_amd64` または `windows_arm64`）をダウンロードし、`cappy.exe` と `wincappy.exe` を `PATH` の通ったフォルダに置いてください。
 
-または、Go 1.26 以降でビルドしてください（どの OS からでも Windows 向けにクロスコンパイルできます）:
+または、Go 1.27 以降でビルドしてください（どの OS からでも Windows 向けにクロスコンパイルできます）:
 
 ```powershell
 go install github.com/yteraoka/wincappy/cmd/...@latest

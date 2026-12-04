@@ -21,26 +21,28 @@ internal/core          errors and exit codes, console, log, files, time formats
 internal/l10n          English / Japanese messages
 ```
 
+## Tools
+
+[mise](https://mise.jdx.dev/) manages the versions of Go, golangci-lint, govulncheck and GoReleaser in `mise.toml`. CI and releases use the same versions.
+
 ```sh
-go test ./...                      # runs on any OS (Windows-only code is behind build tags)
-GOOS=windows go vet ./...
+mise install                       # install the tools in mise.toml
+mise run test                      # go test ./... (runs on any OS; Windows-only code is behind build tags)
+mise run vet                       # go vet for Linux and Windows
+mise run lint                      # golangci-lint for Linux and Windows (settings in .golangci.yml)
+mise run vulncheck                 # govulncheck for Linux and Windows
+mise run check                     # all of the above
+mise run snapshot                  # build the release zips into dist/ with GoReleaser
 make windows                       # dist/windows-amd64/{cappy,wincappy}.exe, dist/windows-arm64/...
 ```
 
+To move to a new Go release, change `go` in `mise.toml` and the `toolchain` line in `go.mod` (`go mod edit -toolchain=goX.Y.Z`) together.
+
 The recorder (`internal/capture/recorder.go`) is platform independent and tested with fake streams; the COM code is in `*_windows.go` files.
-
-## Lint and vulnerability scan
-
-```sh
-golangci-lint run ./...                # settings in .golangci.yml
-GOOS=windows golangci-lint run ./...
-govulncheck ./...
-GOOS=windows govulncheck ./...
-```
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests:
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. Each job installs the tools from `mise.toml` with `jdx/mise-action`.
 
 - **test**: `go vet`, `go test` and `go build` on Ubuntu and Windows
 - **lint**: golangci-lint with `GOOS=linux` and `GOOS=windows`

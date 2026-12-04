@@ -27,15 +27,9 @@ jobs:
         with:
           ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
-      - uses: actions/setup-go@v6
-        with:
-          go-version: "1.26.x" # the latest patch release, for the standard library security fixes
-          check-latest: true
+      - uses: jdx/mise-action@v5 # tool versions come from mise.toml
       - run: go test ./...
-      - uses: goreleaser/goreleaser-action@v6
-        with:
-          version: "~> v2"
-          args: release --clean
+      - run: goreleaser release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GORELEASER_CURRENT_TAG: ${{ inputs.tag || github.ref_name }}
