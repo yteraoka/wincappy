@@ -29,7 +29,8 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-go@v6
         with:
-          go-version-file: go.mod
+          go-version: "1.26.x" # the latest patch release, for the standard library security fixes
+          check-latest: true
       - run: go test ./...
       - uses: goreleaser/goreleaser-action@v6
         with:
