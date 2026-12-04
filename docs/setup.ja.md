@@ -1,0 +1,76 @@
+# セットアップ
+
+[English](./setup.md) | 日本語
+
+## 設定ファイル
+
+`wincappy init` で `%APPDATA%\wincappy\config.toml` を作ります（別の場所を使うには `WINCAPPY_CONFIG`）。すべての項目は [config.example.toml](../config.example.toml) にあります。構成は cappy と同じで、`[profiles.<名前>]` のプロファイルに `google` / `aws` / `azure` のアカウント、`transcribe`、`summary`、`speakers`、`screenshot` の各セクションを書きます。プロファイルは `--profile <名前>` で選びます。
+
+設定ファイルに認証情報は書かないでください。
+
+表示の言語は `WINCAPPY_LANG`（`en` / `ja`）、`LANG`、Windows の表示言語の順に決まります。`transcript.md` と `summary.md` の見出しや話者名は会議の言語（`language`）に合わせます。
+
+## Google Cloud（Gemini の文字起こし、Claude / Gemini の要約）
+
+```powershell
+gcloud auth application-default login
+gcloud services enable aiplatform.googleapis.com storage.googleapis.com --project my-project
+gcloud storage buckets create gs://my-wincappy-bucket --project my-project --location us --uniform-bucket-level-access
+```
+
+- 必要な権限: Vertex AI（`roles/aiplatform.user`）と、バケットの `storage.objects.create/get/delete`。
+- 送信する音声（16 kHz・モノラルの WAV）は `gs://<バケット>/wincappy/<セッション ID>/` に置き、文字起こしの後に削除します（`delete_remote_after`）。念のため 1 日で削除するライフサイクルルールを付けておくと安心です。
+- 長い録音は `chunk_minutes`（既定 14 分）ごとに分けて並行して送ります。結果はセッションディレクトリにキャッシュするため、中断しても続きから再開します。
+- 要約に Claude を使うときは、先に Model Garden でモデルを有効にしてください。
+- `wincappy doctor` で認証、バケット、モデルへのアクセスを確認できます。
+
+## AWS（Amazon Transcribe、Bedrock の要約）
+
+```toml
+[profiles.aws.aws]
+region = "ap-northeast-1"
+bucket = "my-wincappy-bucket"   # 同じリージョン
+
+[profiles.aws.transcribe]
+provider = "aws"
+
+[profiles.aws.summary]
+region = "jp"                   # 推論プロファイルの範囲: global / jp / us / eu / au / apac、またはリージョン名
+```
+
+- 認証情報は AWS SDK の既定の順に探します: `AWS_PROFILE`、`%USERPROFILE%\.aws\config`（SSO は `aws sso login`）、環境変数。
+- Transcribe: `transcribe:StartTranscriptionJob` / `GetTranscriptionJob` / `DeleteTranscriptionJob` / `ListTranscriptionJobs` と、バケットの `s3:PutObject` / `GetObject` / `DeleteObject`。音声は `s3://<バケット>/wincappy/<セッション ID>/` に置きます。
+- Bedrock: `bedrock:InvokeModel` と `bedrock:InvokeModelWithResponseStream`、「モデルアクセス」でのモデルの有効化。Claude 以外のモデル（`global.moonshotai.kimi-k3.1`、`global.zai.glm-5.3` など）は OpenAI 互換 API で呼び出します。
+
+## Azure（MAI-Transcribe）
+
+```toml
+[profiles.azure.azure]
+endpoint = "https://my-speech.cognitiveservices.azure.com"
+
+[profiles.azure.transcribe]
+provider = "azure"
+```
+
+キーは次の順に探します:
+
+1. `AZURE_SPEECH_KEY`
+2. Windows の資格情報マネージャー: `cmdkey /generic:wincappy-azure-speech:my-speech.cognitiveservices.azure.com /user:key /pass:<キー>`
+3. Azure CLI（`az login`）の Microsoft Entra ID トークン（リソースに「Cognitive Services User」ロールと、カスタムドメインのエンドポイントが必要）
+
+音声はリクエストに入れて送ります（ストレージは使いません）。Azure では要約できないため、`summary.provider` を `google`、`aws`、`local` のいずれかにしてください。
+
+## 手元の LLM での要約
+
+```toml
+[profiles.default.summary]
+provider = "local"
+base_url = "http://localhost:11434/v1"   # Ollama。LM Studio は http://localhost:1234/v1
+model = "qwen3:30b"
+```
+
+OpenAI 互換の Chat Completions のサーバーなら使えます。長い会議には 32K トークン以上のコンテキスト長が必要です。
+
+## マイクの許可
+
+初回に確認は出ませんが、マイクへのアクセスがオフだと録音に失敗します。設定 > プライバシーとセキュリティ > マイク で「デスクトップ アプリがマイクにアクセスできるようにする」をオンにしてください。アプリの音声の取り込み（プロセスループバック）には許可は要りません。
