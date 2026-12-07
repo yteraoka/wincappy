@@ -69,7 +69,7 @@ func TestInvalid(t *testing.T) {
 }
 
 func TestModels(t *testing.T) {
-	if FamilyOf("jp.anthropic.claude-opus-5-5") != FamilyClaude || FamilyOf("gemini-4-argon") != FamilyGemini ||
+	if FamilyOf("jp.anthropic.claude-opus-5-5") != FamilyClaude || FamilyOf("gemini-4-hydrogen") != FamilyGemini ||
 		FamilyOf("moonshotai.kimi-k3.1") != FamilyBedrockChat || FamilyOf("gpt-5") != FamilyNone {
 		t.Fatal("family")
 	}

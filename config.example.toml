@@ -44,7 +44,7 @@ location = "global"          # global / us / eu
 # provider = "google"        # google (Vertex AI) / aws (Amazon Bedrock) / local (an OpenAI-compatible server) / none. Default: transcribe.provider
 # project_id = "my-project"  # default: google.project_id
 region = "global"            # google: global / us / eu
-model = "gemini-4-argon"     # gemini-* uses Gemini, claude-* uses Claude (e.g. "claude-opus-5-5")
+model = "gemini-4-hydrogen"  # gemini-* uses Gemini, claude-* uses Claude (e.g. "claude-opus-5-5")
 # fallback_model = "claude-opus-4-8"  # model to retry with when the summary is refused (default: claude-opus-4-8 for Claude; "" disables)
 effort = "high"              # low / medium / high / xhigh / max
 # max_tokens = 32000
@@ -56,7 +56,7 @@ auto = false                 # if true, summarize automatically after transcribe
 # [profiles.default.speakers]
 # auto = true                # infer automatically before summarizing
 # me = "Teraoka"             # your own (microphone) name; also a clue for the inference
-# model = "gemini-4-argon"   # default: summary.model
+# model = "gemini-4-hydrogen" # default: summary.model
 # effort = "low"
 
 # Screenshots while recording (s key / cappy shot)
