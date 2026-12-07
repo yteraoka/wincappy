@@ -28,6 +28,8 @@ gcloud storage buckets create gs://my-wincappy-bucket --project my-project --loc
 
 ## AWS (Amazon Transcribe, Bedrock summaries)
 
+See [AWS credentials on Windows](./aws.md) for signing in (SSO, access keys, roles), the bucket, the IAM policy and troubleshooting. In short:
+
 ```toml
 [profiles.aws.aws]
 region = "ap-northeast-1"
@@ -45,6 +47,8 @@ region = "jp"                   # inference profile scope: global / jp / us / eu
 - Bedrock: `bedrock:InvokeModel` and `bedrock:InvokeModelWithResponseStream`, and the model enabled in "Model access". Non-Claude models (`global.moonshotai.kimi-k3.1`, `global.zai.glm-5.3`, ...) are called through the OpenAI-compatible API.
 
 ## Azure (MAI-Transcribe)
+
+See [Azure credentials on Windows](./azure.md) for creating the resource, saving the key in Credential Manager, signing in with the Azure CLI and troubleshooting. In short:
 
 ```toml
 [profiles.azure.azure]
