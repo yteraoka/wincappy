@@ -48,6 +48,7 @@ Go を新しいリリースに上げるときは、`mise.toml` の `go` と `go.
 - **lint**: `GOOS=linux` と `GOOS=windows` で golangci-lint
 - **vulncheck**: `GOOS=linux` と `GOOS=windows` で govulncheck
 - **goreleaser-check**: `.goreleaser.yaml` でスナップショットビルドを行い、リリース設定が壊れていないことを確認
+- **installer**: `install.ps1` に PSScriptAnalyzer をかけ、Windows PowerShell 5.1 と PowerShell 7 で最新版のインストール、バージョン指定での更新、アンインストールを確認
 
 ## リリース
 

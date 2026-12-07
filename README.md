@@ -29,7 +29,30 @@ How it works:
 
 ## Install
 
-Download the zip for your CPU (`windows_amd64` or `windows_arm64`) from [Releases](https://github.com/yteraoka/wincappy/releases) and put `cappy.exe` and `wincappy.exe` in a folder on your `PATH`.
+Run this in PowerShell (no administrator rights needed):
+
+```powershell
+irm https://raw.githubusercontent.com/yteraoka/wincappy/main/install.ps1 | iex
+```
+
+The script downloads the latest release for your CPU (x64 or Arm64) from [Releases](https://github.com/yteraoka/wincappy/releases), checks it against `checksums.txt`, installs it to `%LOCALAPPDATA%\Programs\wincappy`, adds that folder to your user `PATH` and adds `wincappy` to the Start menu. Open a new terminal window afterwards so that `cappy` is found. Run the same command again to update (a running tray app is restarted).
+
+Options are passed like this:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/yteraoka/wincappy/main/install.ps1))) -Version v0.0.1
+```
+
+| Option | Meaning |
+| --- | --- |
+| `-Version vX.Y.Z` | Install this release instead of the latest (or set `WINCAPPY_VERSION`) |
+| `-InstallDir <dir>` | Install somewhere else (or set `WINCAPPY_INSTALL_DIR`) |
+| `-NoPath` | Do not change the user `PATH` |
+| `-NoShortcut` | Do not create the Start menu shortcut |
+| `-Start` | Start the tray app after installing |
+| `-Uninstall` | Remove wincappy (the install folder, shortcut, "Start with Windows" entry and `PATH` entry; the config and recordings are kept) |
+
+To install by hand, download the zip for your CPU (`windows_amd64` or `windows_arm64`) from [Releases](https://github.com/yteraoka/wincappy/releases) and put `cappy.exe` and `wincappy.exe` in a folder on your `PATH`.
 
 Or build it with Go 1.27 or later (any OS can cross-compile the Windows binary):
 
