@@ -23,7 +23,7 @@ const (
 	DefaultOutputDir      = "~/Recordings/wincappy"
 	DefaultGeminiModel    = "gemini-3.5-transcribe"
 	DefaultAzureModel     = "MAI-Transcribe-2.5"
-	DefaultSummaryModel   = "gemini-4-argon"
+	DefaultSummaryModel   = "gemini-4-hydrogen"
 	DefaultBedrockModel   = "claude-opus-5-5"
 	DefaultLocalBaseURL   = "http://localhost:11434/v1"
 	DefaultClaudeFallback = "claude-opus-4-8"
