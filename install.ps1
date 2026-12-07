@@ -182,24 +182,23 @@ function New-Shortcut([string]$Path, [string]$Target) {
     $lnk.Save()
 }
 
-function Install-Wincappy {
+function Install-Wincappy([string]$Tag, [bool]$AddPath, [bool]$AddShortcut, [bool]$StartApp) {
     Test-WindowsBuild
     $arch = Get-Arch
 
-    $tag = $Version
-    if (-not $tag) {
+    if (-not $Tag) {
         Write-Step 'Looking up the latest release'
-        $tag = Get-LatestTag
+        $Tag = Get-LatestTag
     }
-    if (-not $tag.StartsWith('v')) { $tag = "v$tag" }
-    $ver = $tag.Substring(1)
+    if (-not $Tag.StartsWith('v')) { $Tag = "v$Tag" }
+    $ver = $Tag.Substring(1)
     $zipName = "${AppName}_${ver}_windows_${arch}.zip"
-    $base = "https://github.com/$Repo/releases/download/$tag"
+    $base = "https://github.com/$Repo/releases/download/$Tag"
 
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ("$AppName-install-" + [Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $tmp | Out-Null
     try {
-        Write-Step "Downloading $zipName ($tag)"
+        Write-Step "Downloading $zipName ($Tag)"
         $zip = Join-Path $tmp $zipName
         Invoke-Download "$base/$zipName" $zip
 
@@ -228,8 +227,8 @@ function Install-Wincappy {
     }
 
     $trayExe = Join-Path $InstallDir 'wincappy.exe'
-    if (-not $NoPath) { Add-ToUserPath $InstallDir }
-    if (-not $NoShortcut) {
+    if ($AddPath) { Add-ToUserPath $InstallDir }
+    if ($AddShortcut) {
         New-Shortcut $Shortcut $trayExe
         Write-Step "Created the Start menu shortcut $Shortcut"
     }
@@ -242,12 +241,12 @@ function Install-Wincappy {
     Write-Host '  cappy init     # create the config file'
     Write-Host '  cappy doctor   # check the setup'
     Write-Host '  wincappy       # start the tray app (also in the Start menu)'
-    if (-not $NoPath) {
+    if ($AddPath) {
         Write-Host ''
         Write-Host 'Open a new terminal window if `cappy` is not found.'
     }
 
-    if ($Start -or $wasRunning) {
+    if ($StartApp -or $wasRunning) {
         Start-Process -FilePath $trayExe
         Write-Step 'Started the tray app'
     }
@@ -283,5 +282,5 @@ if ($PSVersionTable.PSVersion.Major -lt 6) {
 if ($Uninstall) {
     Uninstall-Wincappy
 } else {
-    Install-Wincappy
+    Install-Wincappy -Tag $Version -AddPath (-not $NoPath) -AddShortcut (-not $NoShortcut) -StartApp $Start.IsPresent
 }
