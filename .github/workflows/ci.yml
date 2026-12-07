@@ -58,3 +58,51 @@ jobs:
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       - run: goreleaser check
       - run: mise run snapshot
+
+  # install.ps1 against the published releases, in Windows PowerShell 5.1 and PowerShell 7
+  installer:
+    name: installer (${{ matrix.shell }})
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: PSScriptAnalyzer
+        run: |
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          $issues = Invoke-ScriptAnalyzer -Path ./install.ps1 -Severity Warning, Error -ExcludeRule PSAvoidUsingWriteHost, PSUseShouldProcessForStateChangingFunctions
+          $issues | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
+          if ($issues) { throw "PSScriptAnalyzer found $(@($issues).Count) issue(s)" }
+      - name: Install the latest release (irm | iex)
+        run: |
+          Get-Content -Raw ./install.ps1 | Invoke-Expression
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\wincappy'
+          foreach ($f in 'cappy.exe', 'wincappy.exe') {
+            if (-not (Test-Path (Join-Path $dir $f))) { throw "$f is not installed" }
+          }
+          if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'wincappy.lnk'))) { throw 'no Start menu shortcut' }
+          $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if (($userPath -split ';') -notcontains $dir) { throw "$dir is not in the user PATH: $userPath" }
+          cappy version
+          if ($LASTEXITCODE -ne 0) { throw "cappy version failed: $LASTEXITCODE" }
+      - name: Install a given version again, with options (update)
+        run: |
+          & ([scriptblock]::Create((Get-Content -Raw ./install.ps1))) -Version v0.0.1
+          $out = & "$env:LOCALAPPDATA\Programs\wincappy\cappy.exe" version
+          if ("$out" -notmatch '0\.0\.1') { throw "unexpected version: $out" }
+          $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+          $n = @($userPath -split ';' | Where-Object { $_ -eq "$env:LOCALAPPDATA\Programs\wincappy" }).Count
+          if ($n -ne 1) { throw "the install folder is in the user PATH $n times: $userPath" }
+      - name: Uninstall
+        run: |
+          & ./install.ps1 -Uninstall
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\wincappy'
+          if (Test-Path $dir) { throw "$dir is still there" }
+          if (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'wincappy.lnk')) { throw 'the shortcut is still there' }
+          $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if (($userPath -split ';') -contains $dir) { throw "$dir is still in the user PATH: $userPath" }

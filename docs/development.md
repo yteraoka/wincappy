@@ -48,6 +48,7 @@ The recorder (`internal/capture/recorder.go`) is platform independent and tested
 - **lint**: golangci-lint with `GOOS=linux` and `GOOS=windows`
 - **vulncheck**: govulncheck with `GOOS=linux` and `GOOS=windows`
 - **goreleaser-check**: a snapshot build with `.goreleaser.yaml`, so the release config stays valid
+- **installer**: PSScriptAnalyzer on `install.ps1`, then install the latest release, update to a given version and uninstall with it, in Windows PowerShell 5.1 and PowerShell 7
 
 ## Releases
 

@@ -29,7 +29,30 @@ wincappy は、Windows で会議アプリの音声（相手）とマイク（自
 
 ## インストール
 
-[Releases](https://github.com/yteraoka/wincappy/releases) から CPU に合った zip（`windows_amd64` または `windows_arm64`）をダウンロードし、`cappy.exe` と `wincappy.exe` を `PATH` の通ったフォルダに置いてください。
+PowerShell で次を実行してください（管理者権限は不要です）:
+
+```powershell
+irm https://raw.githubusercontent.com/yteraoka/wincappy/main/install.ps1 | iex
+```
+
+スクリプトは [Releases](https://github.com/yteraoka/wincappy/releases) から CPU（x64 / Arm64）に合った最新版をダウンロードして `checksums.txt` で検証し、`%LOCALAPPDATA%\Programs\wincappy` にインストールします。そのフォルダをユーザーの `PATH` に追加し、スタートメニューに `wincappy` を追加します。`cappy` が見つからない場合は新しいターミナルを開いてください。更新するときも同じコマンドを実行します（起動中のトレイアプリは再起動されます）。
+
+オプションは次のように渡します:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/yteraoka/wincappy/main/install.ps1))) -Version v0.0.1
+```
+
+| オプション | 意味 |
+| --- | --- |
+| `-Version vX.Y.Z` | 最新版ではなく指定したリリースをインストール（`WINCAPPY_VERSION` でも可） |
+| `-InstallDir <dir>` | インストール先を変更（`WINCAPPY_INSTALL_DIR` でも可） |
+| `-NoPath` | ユーザーの `PATH` を変更しない |
+| `-NoShortcut` | スタートメニューのショートカットを作らない |
+| `-Start` | インストール後にトレイアプリを起動 |
+| `-Uninstall` | wincappy を削除（インストール先、ショートカット、「Windows の起動時に開始」、`PATH` の登録。設定と録音は残します） |
+
+手動でインストールする場合は、[Releases](https://github.com/yteraoka/wincappy/releases) から CPU に合った zip（`windows_amd64` または `windows_arm64`）をダウンロードし、`cappy.exe` と `wincappy.exe` を `PATH` の通ったフォルダに置いてください。
 
 または、Go 1.27 以降でビルドしてください（どの OS からでも Windows 向けにクロスコンパイルできます）:
 
