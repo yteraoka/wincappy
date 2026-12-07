@@ -28,6 +28,8 @@ gcloud storage buckets create gs://my-wincappy-bucket --project my-project --loc
 
 ## AWS（Amazon Transcribe、Bedrock の要約）
 
+ログイン（SSO、アクセスキー、ロール）、バケット、IAM ポリシー、うまくいかないときの対処は [Windows での AWS の認証設定](./aws.ja.md) を参照してください。概要:
+
 ```toml
 [profiles.aws.aws]
 region = "ap-northeast-1"
@@ -45,6 +47,8 @@ region = "jp"                   # 推論プロファイルの範囲: global / jp
 - Bedrock: `bedrock:InvokeModel` と `bedrock:InvokeModelWithResponseStream`、「モデルアクセス」でのモデルの有効化。Claude 以外のモデル（`global.moonshotai.kimi-k3.1`、`global.zai.glm-5.3` など）は OpenAI 互換 API で呼び出します。
 
 ## Azure（MAI-Transcribe）
+
+リソースの作成、資格情報マネージャーへのキーの保存、Azure CLI でのログイン、うまくいかないときの対処は [Windows での Azure の認証設定](./azure.ja.md) を参照してください。概要:
 
 ```toml
 [profiles.azure.azure]
