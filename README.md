@@ -103,6 +103,7 @@ While recording: Enter adds a marker (type a label first if you like), Space mut
 | [Google Cloud credentials](./docs/google-cloud.md) | Signing in with the gcloud CLI on Windows, roles, service accounts, troubleshooting |
 | [AWS credentials](./docs/aws.md) | SSO, access keys and roles on Windows, the S3 bucket, IAM policy, troubleshooting |
 | [Azure credentials](./docs/azure.md) | The Speech resource, the key in Credential Manager, Microsoft Entra ID with the Azure CLI, troubleshooting |
+| [Local LLM summaries](./docs/local-llm.md) | Ollama, LM Studio and llama.cpp on Windows, context length, a server on another PC, troubleshooting |
 | [Output](./docs/output.md) | Files in the session directory |
 | [Differences from cappy](./docs/differences.md) | What is the same, what is Windows specific, what is not available yet |
 | [Development](./docs/development.md) | Package layout, tests, building |

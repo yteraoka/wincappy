@@ -68,6 +68,8 @@ The audio is sent in the request (no storage). Azure cannot summarize; set `summ
 
 ## Local LLM summaries
 
+See [Summaries with a local LLM on Windows](./local-llm.md) for Ollama, LM Studio and llama.cpp, the context length, a server on another PC and troubleshooting. In short:
+
 ```toml
 [profiles.default.summary]
 provider = "local"

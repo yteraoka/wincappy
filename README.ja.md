@@ -103,6 +103,7 @@ cappy record --app chrome --transcribe
 | [Google Cloud の認証設定](./docs/google-cloud.ja.md) | Windows での gcloud CLI のログイン、ロール、サービスアカウント、うまくいかないとき |
 | [AWS の認証設定](./docs/aws.ja.md) | Windows での SSO・アクセスキー・ロール、S3 バケット、IAM ポリシー、うまくいかないとき |
 | [Azure の認証設定](./docs/azure.ja.md) | Speech リソース、資格情報マネージャーへのキーの保存、Azure CLI での Microsoft Entra ID、うまくいかないとき |
+| [手元の LLM での要約](./docs/local-llm.ja.md) | Windows での Ollama・LM Studio・llama.cpp、コンテキスト長、別の PC のサーバー、うまくいかないとき |
 | [出力](./docs/output.ja.md) | セッションディレクトリのファイル |
 | [cappy との違い](./docs/differences.ja.md) | 同じところ、Windows 固有のところ、まだ使えない機能 |
 | [開発](./docs/development.ja.md) | パッケージ構成、テスト、ビルド |

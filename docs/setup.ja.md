@@ -68,6 +68,8 @@ provider = "azure"
 
 ## 手元の LLM での要約
 
+Ollama、LM Studio、llama.cpp の設定、コンテキスト長、別の PC のサーバー、うまくいかないときの対処は [Windows で手元の LLM を使って要約する](./local-llm.ja.md) を参照してください。概要:
+
 ```toml
 [profiles.default.summary]
 provider = "local"
