@@ -100,6 +100,7 @@ While recording: Enter adds a marker (type a label first if you like), Space mut
 | [wincappy (tray app)](./docs/tray.md) | Menu, hotkeys, notifications |
 | [Usage (cappy CLI)](./docs/usage.md) | Commands and options, mic mute, screenshots, exit codes |
 | [Setup](./docs/setup.md) | Config file, Google Cloud, AWS, Azure, local LLM |
+| [Google Cloud credentials](./docs/google-cloud.md) | Signing in with the gcloud CLI on Windows, roles, service accounts, troubleshooting |
 | [Output](./docs/output.md) | Files in the session directory |
 | [Differences from cappy](./docs/differences.md) | What is the same, what is Windows specific, what is not available yet |
 | [Development](./docs/development.md) | Package layout, tests, building |

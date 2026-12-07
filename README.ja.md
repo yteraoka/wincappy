@@ -100,6 +100,7 @@ cappy record --app chrome --transcribe
 | [wincappy（タスクトレイアプリ）](./docs/tray.ja.md) | メニュー、ホットキー、通知 |
 | [使い方（cappy CLI）](./docs/usage.ja.md) | コマンドとオプション、マイクのミュート、スクリーンショット、終了コード |
 | [セットアップ](./docs/setup.ja.md) | 設定ファイル、Google Cloud、AWS、Azure、手元の LLM |
+| [Google Cloud の認証設定](./docs/google-cloud.ja.md) | Windows での gcloud CLI のログイン、ロール、サービスアカウント、うまくいかないとき |
 | [出力](./docs/output.ja.md) | セッションディレクトリのファイル |
 | [cappy との違い](./docs/differences.ja.md) | 同じところ、Windows 固有のところ、まだ使えない機能 |
 | [開発](./docs/development.ja.md) | パッケージ構成、テスト、ビルド |

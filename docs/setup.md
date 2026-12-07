@@ -12,6 +12,8 @@ The UI language follows `WINCAPPY_LANG` (`en` / `ja`), then `LANG`, then the Win
 
 ## Google Cloud (Gemini transcription, Claude / Gemini summaries)
 
+See [Google Cloud credentials on Windows](./google-cloud.md) for installing the Google Cloud CLI, signing in, the roles to grant, service accounts and troubleshooting. In short:
+
 ```powershell
 gcloud auth application-default login
 gcloud services enable aiplatform.googleapis.com storage.googleapis.com --project my-project
