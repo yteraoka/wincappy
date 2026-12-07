@@ -12,6 +12,8 @@
 
 ## Google Cloud（Gemini の文字起こし、Claude / Gemini の要約）
 
+Google Cloud CLI のインストール、ログイン、付与するロール、サービスアカウント、うまくいかないときの対処は [Windows での Google Cloud の認証設定](./google-cloud.ja.md) を参照してください。手順の概要:
+
 ```powershell
 gcloud auth application-default login
 gcloud services enable aiplatform.googleapis.com storage.googleapis.com --project my-project
