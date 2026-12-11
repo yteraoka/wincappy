@@ -1,5 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
-  "platformCommit": "disabled"
+  "platformCommit": "disabled",
+  "postUpdateOptions": ["gomodTidy"]
 }
