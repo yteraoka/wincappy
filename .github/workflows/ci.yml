@@ -24,8 +24,8 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: actions/checkout@v7.0.1
+      - uses: jdx/mise-action@v5.6.0
         with:
           install_args: go
       - run: go vet ./...
@@ -38,24 +38,34 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: actions/checkout@v7.0.1
+      - uses: jdx/mise-action@v5.6.0
       - run: mise run lint # GOOS=linux and GOOS=windows
 
   vulncheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: actions/checkout@v7.0.1
+      - uses: jdx/mise-action@v5.6.0
       - run: mise run vulncheck # GOOS=linux and GOOS=windows
+
+  # .github/workflows/actions.lock matches the workflows, and its pins still verify upstream.
+  # Update it with `gh actions-lock` (the gh extension github/gh-actions-lock).
+  actions-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/gh-actions-lock@verify/v0.5.1
 
   goreleaser-check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: jdx/mise-action@v5.6.0
       - run: goreleaser check
       - run: mise run snapshot
 
@@ -71,7 +81,7 @@ jobs:
       run:
         shell: ${{ matrix.shell }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
       - name: PSScriptAnalyzer
         run: |
           Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
