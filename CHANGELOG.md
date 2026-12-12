@@ -1,5 +1,16 @@
 # Changelog
 
+## [v0.0.4](https://github.com/yteraoka/wincappy/compare/v0.0.3...v0.0.4) - 2026-12-12
+
+- Update aws-sdk-go-v2 monorepo by @renovate[bot] in https://github.com/yteraoka/wincappy/pull/13
+- Update module go:github.com/golangci/golangci-lint/v2/cmd/golangci-lint to v2.16.0 by @renovate[bot] in https://github.com/yteraoka/wincappy/pull/20
+- Update module go:golang.org/x/vuln/cmd/govulncheck to v1.11.0 by @renovate[bot] in https://github.com/yteraoka/wincappy/pull/21
+- Update module github.com/aws/smithy-go to v1.30.0 by @renovate[bot] in https://github.com/yteraoka/wincappy/pull/19
+- Update module golang.org/x/sys to v0.51.0 by @renovate[bot] in https://github.com/yteraoka/wincappy/pull/22
+- Lock GitHub Actions dependencies with a workflow lockfile by @yteraoka in https://github.com/yteraoka/wincappy/pull/26
+- Renovate の PR を CI 成功後に自動マージする by @yteraoka in https://github.com/yteraoka/wincappy/pull/25
+- Update module golang.org/x/term to v0.49.0 by @renovate[bot] in https://github.com/yteraoka/wincappy/pull/23
+
 ## [v0.0.3](https://github.com/yteraoka/wincappy/compare/v0.0.2...v0.0.3) - 2026-12-11
 
 - Document Google Cloud credentials on Windows by @yteraoka in https://github.com/yteraoka/wincappy/pull/7
