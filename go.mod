@@ -13,7 +13,7 @@ require (
 	github.com/aws/smithy-go v1.30.0
 	github.com/google/uuid v1.6.0
 	golang.org/x/oauth2 v0.38.0
-	golang.org/x/sys v0.50.0
+	golang.org/x/sys v0.51.0
 	golang.org/x/term v0.48.0
 )
 
