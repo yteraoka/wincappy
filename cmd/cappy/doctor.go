@@ -83,7 +83,7 @@ func runDoctor(ctx context.Context, args []string) error {
 	if cfg.Exists {
 		d.ok(l10n.T("Config file: ", "設定ファイル: ") + cfg.Path)
 	} else {
-		d.warn(l10n.T("No config file ("+cfg.Path+"); using the defaults", "設定ファイルがありません（"+cfg.Path+"）。既定値を使います"), l10n.T("Create one with `cappy init`", "`cappy init` で作成できます"))
+		d.warn(l10n.T("No config file ("+cfg.Path+"); using the defaults", "設定ファイルがありません（"+cfg.Path+"）。既定値を使います"), l10n.T("Create one with `cappy config edit`", "`cappy config edit` で作成できます"))
 	}
 	for _, w := range cfg.Warnings {
 		d.warn(w, "")

@@ -4,9 +4,26 @@ English | [日本語](./setup.ja.md)
 
 ## Config file
 
-`cappy init` creates `%APPDATA%\wincappy\config.toml` (`WINCAPPY_CONFIG` to use another path). [config.example.toml](../config.example.toml) lists every setting. The layout is the same as cappy's: profiles `[profiles.<name>]` with `google` / `aws` / `azure` accounts, `transcribe`, `summary`, `speakers` and `screenshot` sections. Choose a profile with `--profile <name>`.
+`cappy config edit` creates and edits `%APPDATA%\wincappy\config.toml` (`WINCAPPY_CONFIG` to use another path). [config.example.toml](../config.example.toml) lists every setting. The layout is the same as cappy's: profiles `[profiles.<name>]` with `google` / `aws` / `azure` accounts, `transcribe`, `summary`, `speakers` and `screenshot` sections. Choose a profile with `--profile <name>`.
 
 Do not write credentials in the config file.
+
+### Editing the settings (`cappy config edit`)
+
+`cappy config edit` opens a full-screen editor in the terminal. Choose a profile (or `+ New profile`), then the service to transcribe and summarize with:
+
+- **Google Cloud**: the projects your Application Default Credentials can see, the Cloud Storage buckets of the project and the Gemini transcription models on Vertex AI are listed. The projects of the gcloud configurations in `CLOUDSDK_CONFIG` (or `%APPDATA%\gcloud`) and `CLOUDSDK_CORE_PROJECT` / `GOOGLE_CLOUD_PROJECT` come first.
+- **AWS**: the profiles in `%USERPROFILE%\.aws\config` and `credentials` (`AWS_CONFIG_FILE` / `AWS_SHARED_CREDENTIALS_FILE`) and the S3 buckets of the profile are listed. Leave the profile unset to use `AWS_PROFILE` (or `default`); when `AWS_PROFILE` is set it is used even if a profile is written.
+- **Azure**: enter the Speech endpoint and choose the MAI-Transcribe model.
+- **Summary**: the Claude / Gemini models of Vertex AI, or the models of Amazon Bedrock that the account can actually call (each is checked with a request that is not charged), or the models of a local LLM server.
+
+Keys: ↑↓ move, Enter choose or edit, ←→ change the value, type to filter a list, `s` save, Esc back, Ctrl-C quit without saving. A value that is not listed can be typed with "Enter manually…". Add `--ascii` (or set `WINCAPPY_TUI_ASCII=1`) if the console font cannot show the symbols.
+
+Only the settings you change are rewritten; other settings and comments stay as they are, and the previous file is kept as `config.toml.bak`. `cappy init` still works and opens the same editor.
+
+### Showing the settings (`cappy config show`)
+
+`cappy config show` prints the settings each profile actually uses, including the defaults and the values from the environment (`AWS_PROFILE`, `AWS_REGION`, the region of the AWS profile), each marked with a comment. `--profile <name>` shows one profile, `--raw` prints the file as it is, and `--path` prints its path.
 
 The UI language follows `WINCAPPY_LANG` (`en` / `ja`), then `LANG`, then the Windows display language. The headings and speaker labels in `transcript.md` and `summary.md` follow the meeting language (`language`).
 

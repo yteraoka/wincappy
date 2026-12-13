@@ -75,7 +75,8 @@ go build -ldflags -H=windowsgui -o wincappy.exe ./cmd/wincappy
 コマンドライン:
 
 ```powershell
-cappy init      # %APPDATA%\wincappy\config.toml を対話式で作成
+cappy config edit  # %APPDATA%\wincappy\config.toml を全画面で作成・編集
+cappy config show  # 実際に使う設定を表示（既定値や AWS_PROFILE などを含む）
 cappy doctor    # Windows・デバイス・認証・設定・バケットを確認
 cappy apps      # 会議アプリを探す（PID、プロセス名、指定する --app）
 

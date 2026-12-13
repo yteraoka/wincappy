@@ -90,3 +90,6 @@ func displayWidth(s string) int {
 	}
 	return n
 }
+
+// DisplayWidth is the number of terminal columns of s (East Asian wide characters count 2).
+func DisplayWidth(s string) int { return displayWidth(s) }

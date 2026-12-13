@@ -4,9 +4,26 @@
 
 ## 設定ファイル
 
-`cappy init` で `%APPDATA%\wincappy\config.toml` を作ります（別の場所を使うには `WINCAPPY_CONFIG`）。すべての項目は [config.example.toml](../config.example.toml) にあります。構成は cappy と同じで、`[profiles.<名前>]` のプロファイルに `google` / `aws` / `azure` のアカウント、`transcribe`、`summary`、`speakers`、`screenshot` の各セクションを書きます。プロファイルは `--profile <名前>` で選びます。
+`cappy config edit` で `%APPDATA%\wincappy\config.toml` を作成・編集します（別の場所を使うには `WINCAPPY_CONFIG`）。すべての項目は [config.example.toml](../config.example.toml) にあります。構成は cappy と同じで、`[profiles.<名前>]` のプロファイルに `google` / `aws` / `azure` のアカウント、`transcribe`、`summary`、`speakers`、`screenshot` の各セクションを書きます。プロファイルは `--profile <名前>` で選びます。
 
 設定ファイルに認証情報は書かないでください。
+
+### 設定の編集（`cappy config edit`）
+
+`cappy config edit` はターミナルに全画面のエディターを開きます。プロファイル（または `+ 新しいプロファイル`）を選び、文字起こしと要約に使うサービスを選びます:
+
+- **Google Cloud**: アプリケーションデフォルト認証情報から見えるプロジェクト、そのプロジェクトの Cloud Storage バケット、Vertex AI の Gemini の文字起こしモデルを一覧から選べます。`CLOUDSDK_CONFIG`（なければ `%APPDATA%\gcloud`）の gcloud の構成のプロジェクトと、`CLOUDSDK_CORE_PROJECT` / `GOOGLE_CLOUD_PROJECT` を先頭に出します。
+- **AWS**: `%USERPROFILE%\.aws\config` と `credentials`（`AWS_CONFIG_FILE` / `AWS_SHARED_CREDENTIALS_FILE`）のプロファイルと、そのプロファイルの S3 バケットを一覧から選べます。プロファイルを未設定にすると `AWS_PROFILE`（なければ `default`）を使います。`AWS_PROFILE` を設定していると、プロファイルを書いていてもそちらを使います。
+- **Azure**: Speech のエンドポイントを入力し、MAI-Transcribe のモデルを選びます。
+- **要約**: Vertex AI の Claude / Gemini、Amazon Bedrock のモデルのうち、そのアカウントで実際に呼べるもの（課金されない方法で 1 つずつ確かめます）、または手元の LLM サーバーのモデルを一覧から選べます。
+
+キー: ↑↓ 移動、Enter 選ぶ・編集、←→ 値を変える、文字を入力して一覧を絞り込み、`s` 保存、Esc 戻る、Ctrl-C 保存せずに終了。一覧にない値は「直接入力…」で入力できます。コンソールのフォントで記号が表示できない場合は `--ascii`（または `WINCAPPY_TUI_ASCII=1`）を付けてください。
+
+変更した設定だけを書き換え、ほかの設定やコメントはそのまま残します。元のファイルは `config.toml.bak` に残します。`cappy init` も引き続き使え、同じエディターを開きます。
+
+### 設定の表示（`cappy config show`）
+
+`cappy config show` は、各プロファイルが実際に使う設定を、既定値や環境変数（`AWS_PROFILE`・`AWS_REGION`・AWS プロファイルの region）から決まる値も含めて表示します。どこから決まった値かはコメントで示します。`--profile <名前>` で 1 つのプロファイルだけ、`--raw` でファイルをそのまま、`--path` でファイルのパスを表示します。
 
 表示の言語は `WINCAPPY_LANG`（`en` / `ja`）、`LANG`、Windows の表示言語の順に決まります。`transcript.md` と `summary.md` の見出しや話者名は会議の言語（`language`）に合わせます。
 

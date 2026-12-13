@@ -5,7 +5,8 @@ English | [日本語](./usage.ja.md)
 The tray app is described in [wincappy (tray app)](./tray.md). Recordings made with either are the same, and `cappy mic` / `cappy shot` also control a recording started from the tray.
 
 ```powershell
-cappy init                 # create the config file interactively
+cappy config edit          # create or edit the config file on a full screen
+cappy config show          # show the settings in use (--profile, --raw, --path)
 cappy doctor               # check Windows, devices, authentication, settings and buckets
 cappy apps                 # list processes with audio sessions (PID, process, playing, --app to use)
 cappy devices [--outputs]  # list input devices (name, ID, * = default)
