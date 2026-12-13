@@ -13,7 +13,7 @@ Do not write credentials in the config file.
 `cappy config edit` opens a full-screen editor in the terminal. Choose a profile (or `+ New profile`), then the service to transcribe and summarize with:
 
 - **Google Cloud**: the projects your Application Default Credentials can see, the Cloud Storage buckets of the project and the Gemini transcription models on Vertex AI are listed. The projects of the gcloud configurations in `CLOUDSDK_CONFIG` (or `%APPDATA%\gcloud`) and `CLOUDSDK_CORE_PROJECT` / `GOOGLE_CLOUD_PROJECT` come first.
-- **AWS**: the profiles in `%USERPROFILE%\.aws\config` and `credentials` (`AWS_CONFIG_FILE` / `AWS_SHARED_CREDENTIALS_FILE`) and the S3 buckets of the profile are listed. Leave the profile unset to use `AWS_PROFILE` (or `default`); when `AWS_PROFILE` is set it is used even if a profile is written.
+- **AWS**: the profiles in `%USERPROFILE%\.aws\config` and `credentials` (`AWS_CONFIG_FILE` / `AWS_SHARED_CREDENTIALS_FILE`) and the S3 buckets of the profile are listed. The profile written in the config file is used; leave it unset to use `AWS_PROFILE` (then `AWS_DEFAULT_PROFILE`, then `default`).
 - **Azure**: enter the Speech endpoint and choose the MAI-Transcribe model.
 - **Summary**: the Claude / Gemini models of Vertex AI, or the models of Amazon Bedrock that the account can actually call (each is checked with a request that is not charged), or the models of a local LLM server.
 
@@ -59,7 +59,7 @@ provider = "aws"
 region = "jp"                   # inference profile scope: global / jp / us / eu / au / apac, or a Region name
 ```
 
-- Credentials come from the AWS SDK's default chain: `AWS_PROFILE`, `%USERPROFILE%\.aws\config` (SSO: `aws sso login`), environment variables.
+- Credentials come from the AWS SDK's default chain: the profile (`profile`, else `AWS_PROFILE`) in `%USERPROFILE%\.aws\config` (SSO: `aws sso login`), environment variables.
 - Transcribe: `transcribe:StartTranscriptionJob` / `GetTranscriptionJob` / `DeleteTranscriptionJob` / `ListTranscriptionJobs`, and `s3:PutObject` / `GetObject` / `DeleteObject` on the bucket. The audio goes to `s3://<bucket>/wincappy/<session id>/`.
 - Bedrock: `bedrock:InvokeModel` and `bedrock:InvokeModelWithResponseStream`, and the model enabled in "Model access". Non-Claude models (`global.moonshotai.kimi-k3.1`, `global.zai.glm-5.3`, ...) are called through the OpenAI-compatible API.
 

@@ -131,13 +131,6 @@ func Entries(p config.Profile, table map[string]any, env *Environment) []Entry {
 		switch from {
 		case "":
 			add(AWSProfile, q(name), "")
-		case "AWS_PROFILE":
-			note := "AWS_PROFILE"
-			if p.AWS.Profile != "" && p.AWS.Profile != name {
-				note = l10n.T("AWS_PROFILE (overrides "+Quote(p.AWS.Profile)+" in the file)", "AWS_PROFILE（ファイルの "+Quote(p.AWS.Profile)+" より優先）")
-			}
-			covered[AWSProfile.Path()] = true
-			out = append(out, Entry{Key: AWSProfile.Path(), Value: q(name), Note: note})
 		case "default":
 			add(AWSProfile, q(name), l10n.T("default profile", "default プロファイル"))
 		default:

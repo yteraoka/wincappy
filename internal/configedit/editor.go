@@ -1177,10 +1177,6 @@ func (e *Editor) Rows() []Row {
 			parts = append(parts, "AWS_REGION="+env.AWSRegionFromEnvironment)
 		}
 		r = append(r, Row{Kind: RowInfo, Text: "AWS: " + strings.Join(parts, "  ")})
-		if env.AWSProfileVariable == "AWS_PROFILE" && d.Get(AWSProfile) != "" && d.Get(AWSProfile) != env.AWSProfileFromEnvironment {
-			r = append(r, Row{Kind: RowInfo, Text: l10n.T("AWS_PROFILE is set, so it is used instead of the AWS profile below",
-				"AWS_PROFILE が設定されているため、下の AWS プロファイルではなくそちらを使います")})
-		}
 	}
 	r = append(r, Row{Kind: RowHeading, Text: l10n.T("Transcription", "文字起こし")}, field(TranscribeProvider))
 	switch d.Provider() {

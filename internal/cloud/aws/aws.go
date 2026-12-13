@@ -28,14 +28,19 @@ type Session struct {
 	client  *http.Client
 }
 
-// Load resolves the profile (or AWS_PROFILE, AWS_DEFAULT_PROFILE, default) and the region
-// (or AWS_REGION, AWS_DEFAULT_REGION, the profile's region).
+// Load resolves the profile and the region. The profile is the one in the config file (profile),
+// then AWS_PROFILE, then AWS_DEFAULT_PROFILE, then default; the region is region, then AWS_REGION,
+// AWS_DEFAULT_REGION, then the profile's region.
 func Load(ctx context.Context, profile, region string) (*Session, error) {
 	var opts []func(*awsconfig.LoadOptions) error
 	if profile == "" {
+		profile = os.Getenv("AWS_PROFILE")
+	}
+	if profile == "" {
 		profile = os.Getenv("AWS_DEFAULT_PROFILE")
 	}
-	if profile != "" && os.Getenv("AWS_PROFILE") == "" {
+	if profile != "" {
+		// This also takes precedence over AWS_PROFILE in the SDK.
 		opts = append(opts, awsconfig.WithSharedConfigProfile(profile))
 	}
 	if region != "" {
@@ -45,9 +50,6 @@ func Load(ctx context.Context, profile, region string) (*Session, error) {
 	if err != nil {
 		return nil, core.Service(l10n.T("Cannot load the AWS configuration: "+err.Error(), "AWS の設定を読み込めません: "+err.Error()),
 			l10n.T("Check the profile in ~/.aws/config (for SSO, run `aws sso login`)", "~/.aws/config のプロファイルを確認してください（SSO なら `aws sso login`）"))
-	}
-	if p := os.Getenv("AWS_PROFILE"); p != "" {
-		profile = p
 	}
 	if profile == "" {
 		profile = "default"

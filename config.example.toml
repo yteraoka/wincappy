@@ -67,7 +67,7 @@ auto = false                 # if true, summarize automatically after transcribe
 
 # AWS account (used with provider = "aws" for transcription and summary)
 # [profiles.default.aws]
-# profile = "my-sso-profile"   # default: AWS_PROFILE, then default
+# profile = "my-sso-profile"   # default: AWS_PROFILE, then AWS_DEFAULT_PROFILE, then default
 # region = "ap-northeast-1"    # default: AWS_REGION, then region of the profile
 # bucket = "my-wincappy-bucket"  # S3 bucket for Amazon Transcribe (same Region)
 # delete_remote_after = true

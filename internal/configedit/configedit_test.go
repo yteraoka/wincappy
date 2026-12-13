@@ -152,8 +152,11 @@ func TestDetectEnvironment(t *testing.T) {
 	if len(env.AWSProfiles) != 3 || env.AWSProfiles[0].Name != "ci" || !env.AWSProfiles[2].UsesSSO {
 		t.Fatalf("aws: %+v", env.AWSProfiles)
 	}
-	// AWS_PROFILE comes before aws.profile in wincappy.
-	if name, from := env.EffectiveAWSProfile("default"); name != "dev" || from != "AWS_PROFILE" {
+	// aws.profile comes before AWS_PROFILE; AWS_PROFILE is used when it is not set.
+	if name, from := env.EffectiveAWSProfile("default"); name != "default" || from != "" {
+		t.Fatal(name, from)
+	}
+	if name, from := env.EffectiveAWSProfile(""); name != "dev" || from != "AWS_PROFILE" {
 		t.Fatal(name, from)
 	}
 	if env.ImplicitAWSRegion("") != "us-west-2" {
@@ -369,10 +372,18 @@ func TestEntriesNotes(t *testing.T) {
 	doc, _ := Decode(text)
 	env := &Environment{AWSProfileFromEnvironment: "ops", AWSProfileVariable: "AWS_PROFILE", AWSRegionFromEnvironment: "eu-west-1"}
 	out := RenderProfile(c.Profiles["default"], ProfileTable(doc, "default"), env)
-	for _, want := range []string{`aws.profile = "ops"`, `AWS_PROFILE (overrides "dev" in the file)`, `aws.region = "eu-west-1"`, "# AWS_REGION", `aws.bucket = "b"`, "# same as transcription"} {
+	for _, want := range []string{`aws.profile = "dev"`, `aws.region = "eu-west-1"`, "# AWS_REGION", `aws.bucket = "b"`, "# same as transcription"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("missing %q:\n%s", want, out)
 		}
+	}
+	// Without aws.profile, AWS_PROFILE is used.
+	text = "[profiles.default.transcribe]\nprovider = \"aws\"\n[profiles.default.aws]\nbucket = \"b\"\n"
+	c, _ = config.Parse(text, "x")
+	doc, _ = Decode(text)
+	out = RenderProfile(c.Profiles["default"], ProfileTable(doc, "default"), env)
+	if !strings.Contains(out, `aws.profile = "ops"`) || !strings.Contains(out, "# AWS_PROFILE") {
+		t.Fatalf("AWS_PROFILE:\n%s", out)
 	}
 }
 

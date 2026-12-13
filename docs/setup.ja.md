@@ -13,7 +13,7 @@
 `cappy config edit` はターミナルに全画面のエディターを開きます。プロファイル（または `+ 新しいプロファイル`）を選び、文字起こしと要約に使うサービスを選びます:
 
 - **Google Cloud**: アプリケーションデフォルト認証情報から見えるプロジェクト、そのプロジェクトの Cloud Storage バケット、Vertex AI の Gemini の文字起こしモデルを一覧から選べます。`CLOUDSDK_CONFIG`（なければ `%APPDATA%\gcloud`）の gcloud の構成のプロジェクトと、`CLOUDSDK_CORE_PROJECT` / `GOOGLE_CLOUD_PROJECT` を先頭に出します。
-- **AWS**: `%USERPROFILE%\.aws\config` と `credentials`（`AWS_CONFIG_FILE` / `AWS_SHARED_CREDENTIALS_FILE`）のプロファイルと、そのプロファイルの S3 バケットを一覧から選べます。プロファイルを未設定にすると `AWS_PROFILE`（なければ `default`）を使います。`AWS_PROFILE` を設定していると、プロファイルを書いていてもそちらを使います。
+- **AWS**: `%USERPROFILE%\.aws\config` と `credentials`（`AWS_CONFIG_FILE` / `AWS_SHARED_CREDENTIALS_FILE`）のプロファイルと、そのプロファイルの S3 バケットを一覧から選べます。設定ファイルに書いたプロファイルを使います。未設定にすると `AWS_PROFILE`（なければ `AWS_DEFAULT_PROFILE`、`default`）を使います。
 - **Azure**: Speech のエンドポイントを入力し、MAI-Transcribe のモデルを選びます。
 - **要約**: Vertex AI の Claude / Gemini、Amazon Bedrock のモデルのうち、そのアカウントで実際に呼べるもの（課金されない方法で 1 つずつ確かめます）、または手元の LLM サーバーのモデルを一覧から選べます。
 
@@ -59,7 +59,7 @@ provider = "aws"
 region = "jp"                   # 推論プロファイルの範囲: global / jp / us / eu / au / apac、またはリージョン名
 ```
 
-- 認証情報は AWS SDK の既定の順に探します: `AWS_PROFILE`、`%USERPROFILE%\.aws\config`（SSO は `aws sso login`）、環境変数。
+- 認証情報は AWS SDK の既定の順に探します: `%USERPROFILE%\.aws\config` のプロファイル（`profile`、なければ `AWS_PROFILE`）（SSO は `aws sso login`）、環境変数。
 - Transcribe: `transcribe:StartTranscriptionJob` / `GetTranscriptionJob` / `DeleteTranscriptionJob` / `ListTranscriptionJobs` と、バケットの `s3:PutObject` / `GetObject` / `DeleteObject`。音声は `s3://<バケット>/wincappy/<セッション ID>/` に置きます。
 - Bedrock: `bedrock:InvokeModel` と `bedrock:InvokeModelWithResponseStream`、「モデルアクセス」でのモデルの有効化。Claude 以外のモデル（`global.moonshotai.kimi-k3.1`、`global.zai.glm-5.3` など）は OpenAI 互換 API で呼び出します。
 

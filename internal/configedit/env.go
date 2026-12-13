@@ -138,12 +138,9 @@ func (e *Environment) AWSProfileNamed(name string) (AWSConfigProfile, bool) {
 }
 
 // EffectiveAWSProfile is the AWS profile wincappy uses for aws.profile = configured:
-// AWS_PROFILE comes first, then aws.profile, then AWS_DEFAULT_PROFILE, then default.
+// aws.profile comes first, then AWS_PROFILE, then AWS_DEFAULT_PROFILE, then default.
 // The second result names where it came from ("" = the config file).
 func (e *Environment) EffectiveAWSProfile(configured string) (string, string) {
-	if e.AWSProfileVariable == "AWS_PROFILE" {
-		return e.AWSProfileFromEnvironment, "AWS_PROFILE"
-	}
 	if configured != "" {
 		return configured, ""
 	}
