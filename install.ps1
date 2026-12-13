@@ -238,9 +238,9 @@ function Install-Wincappy([string]$Tag, [bool]$AddPath, [bool]$AddShortcut, [boo
     Write-Host "Installed: $installed" -ForegroundColor Green
     Write-Host ''
     Write-Host 'Next steps:'
-    Write-Host '  cappy init     # create the config file'
-    Write-Host '  cappy doctor   # check the setup'
-    Write-Host '  wincappy       # start the tray app (also in the Start menu)'
+    Write-Host '  cappy config edit   # create the config file'
+    Write-Host '  cappy doctor        # check the setup'
+    Write-Host '  wincappy            # start the tray app (also in the Start menu)'
     if ($AddPath) {
         Write-Host ''
         Write-Host 'Open a new terminal window if `cappy` is not found.'

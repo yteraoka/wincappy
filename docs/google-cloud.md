@@ -5,7 +5,7 @@ English | [日本語](./google-cloud.ja.md)
 wincappy (both `cappy.exe` and the tray app `wincappy.exe`) uses Google Cloud's **Application Default Credentials** (ADC) for Gemini transcription, Claude / Gemini summaries and the Cloud Storage bucket. No credentials go in `config.toml`. ADC are looked up in this order:
 
 1. The JSON file named by the environment variable `GOOGLE_APPLICATION_CREDENTIALS`
-2. `%APPDATA%\gcloud\application_default_credentials.json`, made by `gcloud auth application-default login`
+2. `%APPDATA%\gcloud\application_default_credentials.json`, made by `gcloud auth application-default login` (`%CLOUDSDK_CONFIG%\application_default_credentials.json` when `CLOUDSDK_CONFIG` is set, as gcloud does)
 3. The metadata server, when wincappy runs on a Google Cloud VM
 
 For your own PC, sign in with your Google account (1 below). Use a service account (2 or 3) when your organization requires one.
@@ -55,7 +55,7 @@ To use Claude for summaries, enable the model in Vertex AI Model Garden first.
 
 ### Write the project in the config
 
-`cappy init` asks for them, or edit `%APPDATA%\wincappy\config.toml`:
+`cappy config edit` lists the projects and buckets your account can see, or edit `%APPDATA%\wincappy\config.toml`:
 
 ```toml
 [profiles.default.google]

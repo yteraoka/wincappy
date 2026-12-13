@@ -5,7 +5,7 @@
 wincappy（`cappy.exe` とタスクトレイアプリ `wincappy.exe` の両方）は、Gemini の文字起こし、Claude / Gemini の要約、Cloud Storage のバケットに Google Cloud の **Application Default Credentials**（ADC）を使います。`config.toml` に認証情報は書きません。ADC は次の順に探します:
 
 1. 環境変数 `GOOGLE_APPLICATION_CREDENTIALS` で指定した JSON ファイル
-2. `gcloud auth application-default login` で作られる `%APPDATA%\gcloud\application_default_credentials.json`
+2. `gcloud auth application-default login` で作られる `%APPDATA%\gcloud\application_default_credentials.json`（gcloud と同じく、`CLOUDSDK_CONFIG` を設定していれば `%CLOUDSDK_CONFIG%\application_default_credentials.json`）
 3. Google Cloud の VM で動かしている場合はメタデータサーバー
 
 自分の PC では Google アカウントでログインする方法（下の 1）がおすすめです。組織でサービスアカウントを使う決まりがある場合は 2 か 3 を使ってください。
@@ -55,7 +55,7 @@ Google アカウントには、プロジェクトで次のロールが必要で�
 
 ### 設定ファイルにプロジェクトを書く
 
-`cappy init` で入力するか、`%APPDATA%\wincappy\config.toml` を編集します:
+`cappy config edit` でアカウントから見えるプロジェクトとバケットを一覧から選ぶか、`%APPDATA%\wincappy\config.toml` を編集します:
 
 ```toml
 [profiles.default.google]

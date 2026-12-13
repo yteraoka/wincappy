@@ -25,9 +25,9 @@ type command struct {
 
 func commands() []command {
 	return []command{
-		{"init", func() string {
-			return l10n.T("Create the config file interactively", "設定ファイルを対話式で作成する")
-		}, runInit},
+		{"config", func() string {
+			return l10n.T("Show (config show) or edit (config edit) the config file", "設定ファイルを表示（config show）・編集（config edit）する")
+		}, runConfig},
 		{"doctor", func() string {
 			return l10n.T("Check Windows, devices, authentication, settings and buckets", "Windows・デバイス・認証・設定・バケットを確認する")
 		}, runDoctor},
@@ -81,7 +81,7 @@ func run(args []string) int {
 		usage(os.Stdout)
 		if !core.Exists(config.DefaultPath()) {
 			fmt.Println()
-			fmt.Println(l10n.T("There is no config file yet. Create one with `cappy init`.", "設定ファイルがまだありません。`cappy init` で作成してください。"))
+			fmt.Println(l10n.T("There is no config file yet. Create one with `cappy config edit`.", "設定ファイルがまだありません。`cappy config edit` で作成してください。"))
 		}
 		return 0
 	}
@@ -93,7 +93,10 @@ func run(args []string) int {
 	if name == "--version" {
 		name = "version"
 	}
-	for _, c := range commands() {
+	all := commands()
+	// init is kept for compatibility (it is now config edit) but not listed.
+	all = append(all, command{"init", nil, runInit})
+	for _, c := range all {
 		if c.name != name {
 			continue
 		}

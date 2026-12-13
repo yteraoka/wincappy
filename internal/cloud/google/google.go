@@ -4,10 +4,13 @@ package google
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 
 	"golang.org/x/oauth2"
@@ -31,9 +34,54 @@ type Auth struct {
 	client      *http.Client
 }
 
-// LoadADC loads Application Default Credentials.
+// ADCFile is the Application Default Credentials file and where its path came from:
+// GOOGLE_APPLICATION_CREDENTIALS, $CLOUDSDK_CONFIG/application_default_credentials.json ("CLOUDSDK_CONFIG"),
+// or the gcloud default (%APPDATA%\gcloud on Windows, ~/.config/gcloud elsewhere; "").
+func ADCFile() (string, string) {
+	const name = "application_default_credentials.json"
+	if v := os.Getenv("GOOGLE_APPLICATION_CREDENTIALS"); v != "" {
+		return v, "GOOGLE_APPLICATION_CREDENTIALS"
+	}
+	if v := os.Getenv("CLOUDSDK_CONFIG"); v != "" {
+		return filepath.Join(core.ExpandHome(v), name), "CLOUDSDK_CONFIG"
+	}
+	if runtime.GOOS == "windows" {
+		return filepath.Join(os.Getenv("APPDATA"), "gcloud", name), ""
+	}
+	home, _ := os.UserHomeDir()
+	return filepath.Join(home, ".config", "gcloud", name), ""
+}
+
+// findCredentials is FindDefaultCredentials, plus the gcloud directory in CLOUDSDK_CONFIG
+// (golang.org/x/oauth2 looks only in the default directory).
+func findCredentials(ctx context.Context) (*googleauth.Credentials, error) {
+	if path, from := ADCFile(); from == "CLOUDSDK_CONFIG" {
+		data, err := os.ReadFile(path)
+		if err == nil {
+			var f struct {
+				Type string `json:"type"`
+			}
+			if err := json.Unmarshal(data, &f); err != nil {
+				return nil, fmt.Errorf("%s: %w", path, err)
+			}
+			creds, err := googleauth.CredentialsFromJSONWithTypeAndParams(ctx, data, googleauth.CredentialsType(f.Type),
+				googleauth.CredentialsParams{Scopes: []string{scope}})
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", path, err)
+			}
+			return creds, nil
+		}
+		if !os.IsNotExist(err) {
+			return nil, err
+		}
+	}
+	return googleauth.FindDefaultCredentials(ctx, scope)
+}
+
+// LoadADC loads Application Default Credentials (GOOGLE_APPLICATION_CREDENTIALS, the gcloud directory in
+// CLOUDSDK_CONFIG or the default one, or the metadata server).
 func LoadADC(ctx context.Context, userProject string) (*Auth, error) {
-	creds, err := googleauth.FindDefaultCredentials(ctx, scope)
+	creds, err := findCredentials(ctx)
 	if err != nil {
 		return nil, core.Service(l10n.T("Google Cloud Application Default Credentials are not set up: "+err.Error(),
 			"Google Cloud の Application Default Credentials が設定されていません: "+err.Error()),

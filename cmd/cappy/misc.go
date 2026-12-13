@@ -1,20 +1,13 @@
 package main
 
 import (
-	"bufio"
-	"bytes"
 	"context"
 	"fmt"
-	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 	"time"
 
-	"github.com/BurntSushi/toml"
-
 	"github.com/yteraoka/wincappy/internal/capture"
-	"github.com/yteraoka/wincappy/internal/config"
 	"github.com/yteraoka/wincappy/internal/control"
 	"github.com/yteraoka/wincappy/internal/core"
 	"github.com/yteraoka/wincappy/internal/l10n"
@@ -151,113 +144,5 @@ func runShot(_ context.Context, args []string) error {
 		return core.Service(l10n.T("Screenshot failed: "+r.Message, "スクリーンショットを撮れませんでした: "+r.Message))
 	}
 	fmt.Println(r.Message)
-	return nil
-}
-
-// --- init ---
-
-func ask(in *bufio.Reader, label, def string) string {
-	if def != "" {
-		fmt.Printf("%s [%s]: ", label, def)
-	} else {
-		fmt.Printf("%s: ", label)
-	}
-	line, _ := in.ReadString('\n')
-	line = strings.TrimSpace(line)
-	if line == "" {
-		return def
-	}
-	return line
-}
-
-func choose(in *bufio.Reader, label string, options []string, def string) string {
-	for {
-		v := ask(in, label+" ("+strings.Join(options, " / ")+")", def)
-		for _, o := range options {
-			if strings.EqualFold(o, v) {
-				return o
-			}
-		}
-		fmt.Println(l10n.T("Choose one of: ", "次から選んでください: ") + strings.Join(options, ", "))
-	}
-}
-
-func runInit(_ context.Context, args []string) error {
-	fs := newFlags("init", "[--force]")
-	force := fs.Bool("force", false, l10n.T("Overwrite an existing config file", "既存の設定ファイルを上書きする"))
-	cfgPath := fs.String("config", "", l10n.T("Config file to create", "作成する設定ファイル"))
-	if _, err := parse(fs, args); err != nil {
-		return err
-	}
-	path := *cfgPath
-	if path == "" {
-		path = config.DefaultPath()
-	}
-	path = core.ExpandHome(path)
-	if core.Exists(path) && !*force {
-		return core.Usage(l10n.T("The config file already exists: "+path, "設定ファイルはすでにあります: "+path),
-			l10n.T("Edit it, or run `cappy init --force` to create it again", "編集するか、`cappy init --force` で作り直してください"))
-	}
-	in := bufio.NewReader(os.Stdin)
-	fmt.Println(l10n.T("Creating "+path+" (press Enter to accept the value in brackets)", path+" を作成します（[] の値でよければ Enter）"))
-	def := map[string]any{}
-	def["language"] = ask(in, l10n.T("Meeting language", "会議の言語"), config.DefaultLanguage)
-	def["output_dir"] = ask(in, l10n.T("Where to save recordings", "録音の保存先"), config.DefaultOutputDir)
-	provider := choose(in, l10n.T("Transcription provider", "文字起こしのプロバイダ"), []string{"google", "aws", "azure", "none"}, "google")
-	def["transcribe"] = map[string]any{"provider": provider}
-	summaryProvider := ""
-	switch provider {
-	case "google":
-		def["google"] = map[string]any{
-			"project_id": ask(in, l10n.T("Google Cloud project ID", "Google Cloud のプロジェクト ID"), ""),
-			"bucket":     ask(in, l10n.T("Cloud Storage bucket for the audio to send", "送信する音声を一時的に置く Cloud Storage バケット"), ""),
-		}
-	case "aws":
-		aws := map[string]any{
-			"region": ask(in, l10n.T("AWS region", "AWS のリージョン"), "ap-northeast-1"),
-			"bucket": ask(in, l10n.T("S3 bucket for the audio to send", "送信する音声を一時的に置く S3 バケット"), ""),
-		}
-		if pr := ask(in, l10n.T("AWS profile (empty = default credentials)", "AWS のプロファイル（空なら既定の認証情報）"), ""); pr != "" {
-			aws["profile"] = pr
-		}
-		def["aws"] = aws
-	case "azure":
-		def["azure"] = map[string]any{"endpoint": ask(in, l10n.T("Azure Speech endpoint (https://<resource>.cognitiveservices.azure.com)", "Azure Speech のエンドポイント（https://<リソース名>.cognitiveservices.azure.com）"), "")}
-		summaryProvider = choose(in, l10n.T("Summary provider (azure cannot summarize)", "要約のプロバイダ（azure では要約できません）"), []string{"google", "aws", "local", "none"}, "none")
-		switch summaryProvider {
-		case "google":
-			def["google"] = map[string]any{"project_id": ask(in, l10n.T("Google Cloud project ID", "Google Cloud のプロジェクト ID"), "")}
-		case "aws":
-			def["aws"] = map[string]any{"region": ask(in, l10n.T("AWS region", "AWS のリージョン"), "ap-northeast-1")}
-		}
-	}
-	if provider != "none" {
-		sum := map[string]any{}
-		if summaryProvider != "" {
-			sum["provider"] = summaryProvider
-		}
-		auto := choose(in, l10n.T("Summarize automatically after transcribing?", "文字起こしの後に自動で要約しますか？"), []string{"yes", "no"}, "no")
-		sum["auto"] = auto == "yes"
-		if summaryProvider == "aws" || provider == "aws" && summaryProvider == "" {
-			sum["region"] = ask(in, l10n.T("Bedrock inference profile scope (global / jp / us / eu / apac)", "Bedrock の推論プロファイルの範囲（global / jp / us / eu / apac）"), "jp")
-		}
-		def["summary"] = sum
-	}
-	var b bytes.Buffer
-	b.WriteString(l10n.T("# wincappy config. See config.example.toml for every setting.\n", "# wincappy の設定。すべての項目は config.example.toml を参照してください。\n"))
-	if err := toml.NewEncoder(&b).Encode(map[string]any{"profiles": map[string]any{"default": def}}); err != nil {
-		return err
-	}
-	if _, err := config.Parse(b.String(), path); err != nil {
-		return err
-	}
-	if err := core.CreatePrivateDir(filepath.Dir(path)); err != nil {
-		return core.IO(err.Error())
-	}
-	if err := core.WriteFileAtomic(path, b.Bytes()); err != nil {
-		return core.IO(err.Error())
-	}
-	fmt.Println(l10n.T("Created: ", "作成しました: ") + path)
-	fmt.Println(l10n.T("Next: run `cappy doctor` to check the settings and authentication.", "次に `cappy doctor` で設定と認証を確認してください。"))
 	return nil
 }

@@ -4,7 +4,7 @@
 
 wincappy（`cappy.exe` とタスクトレイアプリ `wincappy.exe` の両方）は、Amazon Transcribe での文字起こしと Amazon Bedrock での要約に AWS を使います。認証情報は AWS SDK を使って AWS CLI と同じ場所から読みます。`config.toml` に認証情報は書きません。
 
-**使うプロファイル:** `AWS_PROFILE`、`[profiles.<名前>.aws]` の `profile`、`AWS_DEFAULT_PROFILE`、`default` の順です。
+**使うプロファイル:** `[profiles.<名前>.aws]` の `profile`、`AWS_PROFILE`、`AWS_DEFAULT_PROFILE`、`default` の順です。
 
 **使うリージョン:** `[profiles.<名前>.aws]` の `region`、`AWS_REGION` / `AWS_DEFAULT_REGION`、プロファイルの `region` の順です。
 
@@ -147,7 +147,7 @@ cappy doctor --profile aws                       # wincappy の設定、Amazon T
 
 | メッセージ・症状 | 対処 |
 | --- | --- |
-| 「AWS の設定を読み込めません」 | `config.toml` と `%USERPROFILE%\.aws\config` のプロファイル名を確認してください。`AWS_PROFILE` を設定していると、`config.toml` の `profile` よりそちらが使われます。 |
+| 「AWS の設定を読み込めません」 | `config.toml` と `%USERPROFILE%\.aws\config` のプロファイル名を確認してください。`AWS_PROFILE` は `config.toml` に `profile` を書いていないときだけ使われます。 |
 | 「AWS の認証情報がありません」、`token has expired`、`InvalidGrantException` | SSO のセッションが切れています。`aws sso login --profile <プロファイル>` を実行してください。 |
 | `AccessDenied` / `not authorized to perform` | 上の IAM ポリシーを確認してください。S3 の場合は、バケット名と、同じリージョンにあるかを確認してください。 |
 | Bedrock でモデルについての `AccessDeniedException`、またはモデルが見つからない | **モデルアクセス** でモデルを有効にし、`[summary]` の `region` を確認してください（その推論プロファイルの範囲でモデルが提供されている必要があります）。 |

@@ -1,5 +1,6 @@
 # Example of %APPDATA%\wincappy\config.toml (WINCAPPY_CONFIG to use another path)
-# `cappy init` creates a config file interactively; this file lists all the settings.
+# `cappy config edit` creates and edits the config file on a full screen, and `cappy config show` shows the
+# settings in use; this file lists all the settings.
 # The format is the same as cappy's config.toml (settings for features wincappy does not have are ignored).
 # Do not write credentials here (Google uses Application Default Credentials, AWS uses %USERPROFILE%\.aws profiles,
 # Azure uses AZURE_SPEECH_KEY, Windows Credential Manager or the Azure CLI)
@@ -66,7 +67,7 @@ auto = false                 # if true, summarize automatically after transcribe
 
 # AWS account (used with provider = "aws" for transcription and summary)
 # [profiles.default.aws]
-# profile = "my-sso-profile"   # default: AWS_PROFILE, then default
+# profile = "my-sso-profile"   # default: AWS_PROFILE, then AWS_DEFAULT_PROFILE, then default
 # region = "ap-northeast-1"    # default: AWS_REGION, then region of the profile
 # bucket = "my-wincappy-bucket"  # S3 bucket for Amazon Transcribe (same Region)
 # delete_remote_after = true

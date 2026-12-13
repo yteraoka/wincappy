@@ -107,8 +107,8 @@ func main() {
 	if len(failed) > 0 {
 		a.tray.balloon(appName, l10n.T("These hotkeys are used by another app: ", "次のホットキーはほかのアプリが使っています: ")+strings.Join(failed, ", "), niifWarning)
 	} else if !core.Exists(config.DefaultPath()) {
-		a.tray.balloon(appName, l10n.T("Recording is ready. To transcribe and summarize, create the config file (right-click > Edit config file, or `cappy init`).",
-			"録音できます。文字起こしと要約には設定ファイルを作ってください（右クリック > 設定ファイルを編集、または `cappy init`）。"), niifInfo)
+		a.tray.balloon(appName, l10n.T("Recording is ready. To transcribe and summarize, create the config file (right-click > Edit config file, or `cappy config edit`).",
+			"録音できます。文字起こしと要約には設定ファイルを作ってください（右クリック > 設定ファイルを編集、または `cappy config edit`）。"), niifInfo)
 	}
 	a.win.loop()
 	for _, h := range hotkeys {

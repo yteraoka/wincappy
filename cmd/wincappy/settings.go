@@ -64,7 +64,7 @@ func profileNames(c *config.Config) []string {
 
 // starterConfig is written by "Edit config file" when there is none yet.
 const starterConfig = `# wincappy / cappy config. Every setting is listed in config.example.toml.
-# You can also create this file interactively with: cappy init
+# You can also edit this file on a full screen with: cappy config edit
 
 [profiles.default]
 language = "ja-JP"

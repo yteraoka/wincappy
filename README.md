@@ -75,7 +75,8 @@ Tray app: start `wincappy.exe`, join the meeting, then right-click the icon > Re
 Command line:
 
 ```powershell
-cappy init      # create %APPDATA%\wincappy\config.toml interactively
+cappy config edit  # create or edit %APPDATA%\wincappy\config.toml on a full screen
+cappy config show  # show the settings in use (with the defaults and AWS_PROFILE etc.)
 cappy doctor    # check Windows, devices, authentication, settings and buckets
 cappy apps      # find the meeting app (PID, process name, --app to use)
 

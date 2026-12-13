@@ -5,7 +5,8 @@
 タスクトレイ常駐アプリは [wincappy（タスクトレイアプリ）](./tray.ja.md) を参照してください。どちらで録音しても同じものができ、`cappy mic` / `cappy shot` はトレイから始めた録音にも使えます。
 
 ```powershell
-cappy init                 # 設定ファイルを対話式で作成
+cappy config edit          # 設定ファイルを全画面で作成・編集
+cappy config show          # 実際に使う設定を表示（--profile・--raw・--path）
 cappy doctor               # Windows・デバイス・認証・設定・バケットを確認
 cappy apps                 # 音声を扱うプロセスの一覧（PID、プロセス、再生中か、指定する --app）
 cappy devices [--outputs]  # 入力デバイスの一覧（名前、ID、* が既定）

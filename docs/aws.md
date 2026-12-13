@@ -4,7 +4,7 @@ English | [日本語](./aws.ja.md)
 
 wincappy (both `cappy.exe` and the tray app `wincappy.exe`) uses AWS for Amazon Transcribe and for summaries with Amazon Bedrock. Credentials are read with the AWS SDK from the same places as the AWS CLI; no credentials go in `config.toml`.
 
-**Which profile:** `AWS_PROFILE`, then `profile` in `[profiles.<name>.aws]`, then `AWS_DEFAULT_PROFILE`, then `default`.
+**Which profile:** `profile` in `[profiles.<name>.aws]`, then `AWS_PROFILE`, then `AWS_DEFAULT_PROFILE`, then `default`.
 
 **Which Region:** `region` in `[profiles.<name>.aws]`, then `AWS_REGION` / `AWS_DEFAULT_REGION`, then the profile's `region`.
 
@@ -147,7 +147,7 @@ If the tray app was already running, quit it from its menu and start it again af
 
 | Message or symptom | What to do |
 | --- | --- |
-| "Cannot load the AWS configuration" | Check the profile name in `config.toml` and `%USERPROFILE%\.aws\config`. If `AWS_PROFILE` is set, it is used instead of `profile` in `config.toml`. |
+| "Cannot load the AWS configuration" | Check the profile name in `config.toml` and `%USERPROFILE%\.aws\config`. `AWS_PROFILE` is used only when `profile` is not written in `config.toml`. |
 | "No AWS credentials", `token has expired`, `InvalidGrantException` | The SSO session has expired. Run `aws sso login --profile <profile>`. |
 | `AccessDenied` / `not authorized to perform` | Check the IAM policy above. For S3, check that the bucket name is right and in the same Region. |
 | Bedrock: `AccessDeniedException` about the model, or the model is not found | Enable the model in **Model access** and check `region` in `[summary]` (the inference profile scope must offer the model). |
