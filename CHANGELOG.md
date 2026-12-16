@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.1.1](https://github.com/yteraoka/wincappy/compare/v0.1.0...v0.1.1) - 2026-12-16
+
+- Update jdx/mise-action action to v5.6.1 by @renovate[bot] in https://github.com/yteraoka/wincappy/pull/28
+- Update aws-sdk-go-v2 monorepo by @renovate[bot] in https://github.com/yteraoka/wincappy/pull/31
+- Update module github.com/aws/smithy-go to v1.31.0 by @renovate[bot] in https://github.com/yteraoka/wincappy/pull/30
+- Update aws-sdk-go-v2 monorepo by @renovate[bot] in https://github.com/yteraoka/wincappy/pull/32
+- Update jdx/mise-action action to v5.6.2 by @renovate[bot] in https://github.com/yteraoka/wincappy/pull/33
+
 ## [v0.1.0](https://github.com/yteraoka/wincappy/compare/v0.0.3...v0.1.0) - 2026-12-13
 
 - Update aws-sdk-go-v2 monorepo by @renovate[bot] in https://github.com/yteraoka/wincappy/pull/13
