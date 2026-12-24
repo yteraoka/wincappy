@@ -22,7 +22,7 @@ jobs:
           ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
       # tool versions come from mise.toml
-      - uses: jdx/mise-action@v5.6.2
+      - uses: jdx/mise-action@v5.7.0
       - run: go test ./...
       - run: goreleaser release --clean
         env:
